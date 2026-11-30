@@ -1,0 +1,3062 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Portal Soft Skills Tahap 1 — Universitas Ahmad Dahlan</title>
+
+    <!-- PWA Manifest sebagai Data URI (1-File Self-Contained) -->
+    <link
+      rel="manifest"
+      href='data:application/manifest+json,{
+    "name": "Portal Soft Skills UAD 2026",
+    "short_name": "SoftSkills UAD",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#F8FAFC",
+    "theme_color": "#6342FF",
+    "description": "Sistem Informasi Pelatihan Soft Skills Tahap 1 Tahun 2026 Universitas Ahmad Dahlan",
+    "icons": [
+      {
+        "src": "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2724%27 fill=%27%236342FF%27/%3E%3Ctext x=%2750%27 y=%2765%27 font-size=%2748%27 font-family=%27sans-serif%27 font-weight=%27bold%27 fill=%27white%27 text-anchor=%27middle%27%3EUAD%3C/text%3E%3C/svg%3E",
+        "sizes": "192x192",
+        "type": "image/svg+xml"
+      }
+    ]
+  }'
+    />
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- PDF.js CDN untuk Ekstraksi Data Peserta dari File PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+    </script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Poppins", "sans-serif"],
+            },
+            colors: {
+              brand: {
+                50: "#F3F0FF",
+                100: "#EFEAFF",
+                200: "#DDD6FE",
+                500: "#6342FF",
+                600: "#5B3DF5",
+                700: "#4829E0",
+              },
+              uad: {
+                navy: "#0F294A",
+                amber: "#F59E0B",
+              },
+            },
+            boxShadow: {
+              subtle: "0 4px 20px rgba(15, 23, 42, 0.04)",
+              glass: "0 8px 32px rgba(99, 66, 255, 0.08)",
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      /* Full-Page Overlay untuk menutupi template bawaan Blogger secara bersih */
+      #app-shell {
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        background-color: #f8fafc;
+        font-family: "Poppins", sans-serif;
+        color: #0f172a;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Glassmorphism Surface */
+      .glass-surface {
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid #e2e8f0;
+      }
+
+      .glass-login-card {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.06);
+      }
+
+      /* Custom Scrollbar Halus */
+      .custom-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .custom-scroll::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 9999px;
+      }
+      .custom-scroll::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      /* Responsive Layout Rules */
+      @media (min-width: 1024px) {
+        #desktop-sidebar {
+          display: flex;
+        }
+        #mobile-bottom-nav {
+          display: none;
+        }
+      }
+
+      @media (max-width: 1023px) {
+        #desktop-sidebar {
+          display: none;
+        }
+        #mobile-bottom-nav {
+          display: flex;
+        }
+        #main-scroll-area {
+          padding-bottom: 92px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app-shell">
+      <!-- BANNER MODE PREVIEW (Hanya tampil saat IS_PREVIEW = true) -->
+      <div
+        id="preview-banner"
+        class="hidden bg-uad-navy text-white text-xs px-4 py-2 flex items-center justify-between border-b border-slate-700 shrink-0"
+      >
+        <div class="flex items-center gap-2">
+          <span
+            class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"
+          ></span>
+          <span class="font-medium">Mode Preview Aktif</span>
+          <span class="hidden sm:inline text-slate-300"
+            >— Menggunakan penyimpanan memori lokal browser
+            (non-Supabase).</span
+          >
+        </div>
+        <span
+          class="text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full text-amber-300 font-medium"
+          >IS_PREVIEW = true</span
+        >
+      </div>
+
+      <!-- TOAST NOTIFICATION SYSTEM (Pengganti alert/confirm) -->
+      <div
+        id="toast-container"
+        class="fixed top-12 right-4 z-[1000005] flex flex-col gap-2 max-w-sm w-full pointer-events-none"
+      ></div>
+
+      <!-- MODAL KONFIRMASI KUSTOM (Pengganti confirm()) -->
+      <div
+        id="confirm-modal"
+        class="hidden fixed inset-0 z-[1000004] bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4"
+      >
+        <div
+          class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl"
+        >
+          <div class="flex items-start gap-3">
+            <div
+              class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"
+            >
+              <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3
+                id="confirm-title"
+                class="text-base font-semibold text-slate-900"
+              >
+                Konfirmasi Tindakan
+              </h3>
+              <p
+                id="confirm-message"
+                class="text-sm text-slate-600 mt-1 leading-relaxed"
+              >
+                Apakah Anda yakin ingin melanjutkan?
+              </p>
+            </div>
+          </div>
+          <div class="mt-6 flex items-center justify-end gap-2.5">
+            <button
+              id="confirm-cancel-btn"
+              class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 transition"
+            >
+              Batal
+            </button>
+            <button
+              id="confirm-ok-btn"
+              class="px-4 py-2 rounded-xl text-xs font-medium text-white bg-brand-500 hover:bg-brand-600 transition"
+            >
+              Ya, Lanjutkan
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+       HALAMAN AWAL: LOGIN HYBRID (MAHASISWA & ADMIN/CO-TRAINER)
+       ===================================================================== -->
+      <section
+        id="login-view"
+        class="flex-1 overflow-y-auto custom-scroll flex items-center justify-center p-4 sm:p-6 relative bg-[#F8FAFC]"
+      >
+        <!-- Aksen Geometris Halus Latar Belakang (Non-Slop) -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none">
+          <div
+            class="absolute -top-28 -left-28 w-96 h-96 rounded-full bg-brand-500/5 blur-3xl"
+          ></div>
+          <div
+            class="absolute -bottom-28 -right-28 w-96 h-96 rounded-full bg-uad-navy/5 blur-3xl"
+          ></div>
+        </div>
+
+        <div
+          class="glass-login-card w-full max-w-[440px] rounded-3xl p-6 sm:p-8 relative z-10"
+        >
+          <!-- Header Identitas Program -->
+          <div class="flex items-center gap-3 mb-6">
+            <div
+              id="login-brand-logo"
+              class="w-11 h-11 rounded-2xl bg-brand-500 text-white flex items-center justify-center shadow-glass shrink-0 overflow-hidden"
+            >
+              <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <span
+                class="text-[11px] font-semibold uppercase tracking-wider text-brand-600 bg-brand-50 px-2.5 py-0.5 rounded-full"
+                >Bimawa UAD • 2026</span
+              >
+              <h1 class="text-lg font-bold text-slate-900 mt-0.5 leading-snug">
+                Soft Skills Tahap 1
+              </h1>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-500 leading-relaxed mb-5">
+            Portal informasi resmi materi, linimasa sesi, penugasan, dan
+            pengingat jadwal Kelas 23 &amp; 73 Universitas Ahmad Dahlan.
+          </p>
+
+          <!-- Tab Switcher Login Hybrid -->
+          <div
+            class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl mb-5 border border-slate-200/70"
+          >
+            <button
+              type="button"
+              id="tab-login-user"
+              onclick="switchLoginRole('user')"
+              class="py-2 px-3 rounded-lg text-xs font-semibold bg-white text-brand-600 shadow-xs transition"
+            >
+              Mahasiswa / Peserta
+            </button>
+            <button
+              type="button"
+              id="tab-login-admin"
+              onclick="switchLoginRole('admin')"
+              class="py-2 px-3 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition"
+            >
+              Admin / Co-Trainer
+            </button>
+          </div>
+
+          <!-- Form Login Mahasiswa (Validasi Tabel Supabase) -->
+          <form
+            id="form-login-user"
+            onsubmit="handleUserLogin(event)"
+            class="space-y-4"
+          >
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5"
+                >Nomor Induk Mahasiswa (NIM)</label
+              >
+              <div class="relative">
+                <i
+                  data-lucide="id-card"
+                  class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                ></i>
+                <input
+                  type="text"
+                  id="user-nim-input"
+                  required
+                  placeholder="Contoh: 2538016028"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition"
+                />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5"
+                >Kata Sandi / Kode Kelas</label
+              >
+              <div class="relative">
+                <i
+                  data-lucide="lock"
+                  class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                ></i>
+                <input
+                  type="password"
+                  id="user-pass-input"
+                  required
+                  placeholder="Masukkan kata sandi"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              id="btn-submit-user"
+              class="w-full py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold shadow-glass transition flex items-center justify-center gap-2"
+            >
+              <span>Masuk ke Portal Peserta</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </form>
+
+          <!-- Form Login Admin / Co-Trainer (Supabase Auth) -->
+          <form
+            id="form-login-admin"
+            onsubmit="handleAdminLogin(event)"
+            class="hidden space-y-4"
+          >
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5"
+                >Email Admin / Co-Trainer</label
+              >
+              <div class="relative">
+                <i
+                  data-lucide="mail"
+                  class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                ></i>
+                <input
+                  type="email"
+                  id="admin-email-input"
+                  required
+                  placeholder="trainer@webmail.uad.ac.id"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition"
+                />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5"
+                >Kata Sandi Supabase Auth</label
+              >
+              <div class="relative">
+                <i
+                  data-lucide="key-round"
+                  class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                ></i>
+                <input
+                  type="password"
+                  id="admin-pass-input"
+                  required
+                  placeholder="••••••••"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition"
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              id="btn-submit-admin"
+              class="w-full py-2.5 px-4 rounded-xl bg-uad-navy hover:bg-slate-800 text-white text-sm font-semibold transition flex items-center justify-center gap-2"
+            >
+              <span>Masuk sebagai Pengelola</span>
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </button>
+          </form>
+
+          <!-- TOMBOL PINTAS PREVIEW (Otomatis hilang 100% saat IS_PREVIEW = false) -->
+          <div
+            id="preview-quick-login"
+            class="hidden mt-6 pt-5 border-t border-slate-200/80"
+          >
+            <p
+              class="text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-2.5 text-center"
+            >
+              Pintasan Uji Coba (Preview)
+            </p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onclick="quickPreviewLogin('user')"
+                class="py-2 px-3 rounded-xl border border-brand-200 bg-brand-50/70 hover:bg-brand-100 text-brand-700 text-xs font-medium transition flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                <span>Demo Peserta</span>
+              </button>
+              <button
+                type="button"
+                onclick="quickPreviewLogin('admin')"
+                class="py-2 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-medium transition flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                <span>Demo Admin</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6 text-center text-[11px] text-slate-400">
+            Biro Kemahasiswaan dan Alumni • Universitas Ahmad Dahlan
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+       WORKSPACE UTAMA (3-COLUMN ACADEMY LAYOUT)
+       ===================================================================== -->
+      <div id="workspace-view" class="hidden flex-1 flex overflow-hidden">
+        <!-- 1. FIXED SIDEBAR KIRI (Desktop) -->
+        <aside
+          id="desktop-sidebar"
+          class="w-[248px] bg-white border-r border-slate-200/80 flex-col justify-between p-4 shrink-0"
+        >
+          <div>
+            <!-- Brand Header -->
+            <div class="flex items-center gap-3 px-2 py-2 mb-6">
+              <div
+                id="sidebar-brand-logo"
+                class="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-glass shrink-0 overflow-hidden"
+              >
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <div class="text-sm font-bold text-slate-900 leading-none">
+                  SoftSkills UAD
+                </div>
+                <div class="text-[11px] text-slate-500 mt-1">
+                  Tahap 1 • Tahun 2026
+                </div>
+              </div>
+            </div>
+
+            <!-- Menu Navigasi -->
+            <nav id="sidebar-nav-list" class="space-y-1">
+              <!-- Dirender dinamis berdasarkan role -->
+            </nav>
+          </div>
+
+          <!-- Kartu Status Notifikasi Pengingat di Bawah Sidebar -->
+          <div class="rounded-2xl bg-brand-50/90 border border-brand-100 p-4">
+            <div
+              class="w-9 h-9 rounded-xl bg-white text-brand-600 flex items-center justify-center shadow-xs mb-3"
+            >
+              <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            </div>
+            <h4 class="text-xs font-semibold text-slate-900">
+              Pengingat Deadline
+            </h4>
+            <p
+              id="sidebar-notif-desc"
+              class="text-[11px] text-slate-600 mt-1 leading-relaxed"
+            >
+              Aktifkan notifikasi browser agar tidak terlewat batas presensi
+              &amp; tugas H+6.
+            </p>
+            <button
+              type="button"
+              id="sidebar-notif-btn"
+              onclick="openNotificationConsentModal()"
+              class="mt-3 w-full py-2 px-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-medium transition"
+            >
+              Atur Pengingat
+            </button>
+          </div>
+        </aside>
+
+        <!-- 2. MAIN CANVAS TENGAH -->
+        <main
+          id="main-scroll-area"
+          class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 lg:p-8"
+        >
+          <div class="max-w-4xl mx-auto">
+            <!-- Top Bar Header -->
+            <header
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6"
+            >
+              <div>
+                <h2
+                  id="page-heading"
+                  class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight"
+                >
+                  Dashboard
+                </h2>
+                <p
+                  id="page-subheading"
+                  class="text-xs sm:text-sm text-slate-500 mt-0.5"
+                >
+                  Ringkasan informasi Pelatihan Soft Skills Tahap 1 Tahun 2026
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <!-- Search Bar -->
+                <div class="relative flex-1 sm:w-60">
+                  <i
+                    data-lucide="search"
+                    class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+                  ></i>
+                  <input
+                    type="text"
+                    id="global-search-input"
+                    oninput="handleSearchFilter(this.value)"
+                    placeholder="Cari materi, tugas, aturan..."
+                    class="w-full pl-9 pr-3.5 py-2 text-xs bg-white border border-slate-200 rounded-full focus:outline-none focus:border-brand-500 transition"
+                  />
+                </div>
+
+                <!-- Role Pill -->
+                <span
+                  id="header-role-badge"
+                  class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-50 text-brand-700 text-xs font-medium border border-brand-100"
+                >
+                  <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                  <span id="header-role-text">Peserta</span>
+                </span>
+
+                <!-- Logout Button -->
+                <button
+                  type="button"
+                  onclick="handleLogout()"
+                  title="Keluar"
+                  class="p-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:text-red-600 hover:border-red-200 transition"
+                >
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </header>
+
+            <!-- BANNER PERSETUJUAN NOTIFIKASI (Opt-in User Consent) -->
+            <div
+              id="notif-consent-banner"
+              class="hidden mb-6 rounded-2xl glass-surface p-4 sm:p-5 border-l-4 border-l-brand-500 shadow-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            >
+              <div class="flex items-start gap-3.5">
+                <div
+                  class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 mt-0.5"
+                >
+                  <i data-lucide="bell" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h3 class="text-sm font-semibold text-slate-900">
+                      Aktifkan Pengingat Jadwal &amp; Tugas?
+                    </h3>
+                    <span
+                      class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200"
+                      >Persetujuan Anda</span
+                    >
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Dengan persetujuan Anda, sistem akan mengirimkan pengingat
+                    browser untuk jadwal Technical Meeting, Sesi Luring (5 / 12
+                    Des 2026), dan tenggat pengumpulan LK 3.2, 4.3, 4.4, serta
+                    DMM.
+                  </p>
+                </div>
+              </div>
+              <div
+                class="flex items-center gap-2 shrink-0 self-end sm:self-center"
+              >
+                <button
+                  type="button"
+                  onclick="dismissNotifBanner()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-600 hover:bg-slate-100 transition"
+                >
+                  Nanti Saja
+                </button>
+                <button
+                  type="button"
+                  onclick="requestUserNotificationConsent()"
+                  class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-brand-500 hover:bg-brand-600 shadow-xs transition flex items-center gap-1.5"
+                >
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>Setujui &amp; Aktifkan</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- KONTEN DINAMIS BERDASARKAN MENU AKTIF -->
+            <div id="dynamic-content-area" class="space-y-6">
+              <!-- Konten dirender di sini -->
+            </div>
+          </div>
+        </main>
+
+        <!-- 3. CONTEXT PANEL KANAN (Desktop XL) -->
+        <aside
+          class="hidden xl:flex w-[290px] bg-white border-l border-slate-200/80 flex-col p-5 gap-5 shrink-0 overflow-y-auto custom-scroll"
+        >
+          <!-- Profil Singkat -->
+          <div class="text-center pt-2 pb-4 border-b border-slate-100">
+            <div
+              class="w-16 h-16 rounded-full bg-brand-50 border-2 border-brand-200 text-brand-600 flex items-center justify-center mx-auto relative"
+            >
+              <i data-lucide="user" class="w-7 h-7"></i>
+              <span
+                class="w-5 h-5 rounded-full bg-brand-500 text-white flex items-center justify-center absolute -bottom-0.5 -right-0.5 border-2 border-white"
+              >
+                <i data-lucide="check" class="w-3 h-3"></i>
+              </span>
+            </div>
+            <h3
+              id="right-profile-name"
+              class="text-sm font-bold text-slate-900 mt-3"
+            >
+              Nama Peserta
+            </h3>
+            <p id="right-profile-meta" class="text-xs text-slate-500 mt-0.5">
+              NIM • Kelas
+            </p>
+            <div
+              class="mt-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700"
+              id="right-notif-pill"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-slate-400"
+                id="right-notif-dot"
+              ></span>
+              <span id="right-notif-label">Pengingat Nonaktif</span>
+            </div>
+          </div>
+
+          <!-- Mini Kalender Linimasa 2026 -->
+          <div
+            class="rounded-2xl border border-slate-200/90 p-4 bg-slate-50/50"
+          >
+            <div class="flex items-center justify-between mb-3">
+              <div
+                class="flex items-center gap-1.5 text-xs font-semibold text-slate-800"
+              >
+                <i
+                  data-lucide="calendar"
+                  class="w-3.5 h-3.5 text-brand-600"
+                ></i>
+                <span>Desember 2026</span>
+              </div>
+              <span
+                class="text-[10px] font-medium text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full"
+                >Jadwal Inti</span
+              >
+            </div>
+            <div
+              class="grid grid-cols-7 text-center text-[10px] font-medium text-slate-400 mb-1.5"
+            >
+              <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span
+              ><span>Kam</span><span>Jum</span><span>Sab</span>
+            </div>
+            <div
+              class="grid grid-cols-7 gap-1 text-center text-[11px]"
+              id="mini-calendar-grid"
+            >
+              <!-- Kalender Desember 2026 dirender via JS -->
+            </div>
+            <div
+              class="mt-3 pt-2.5 border-t border-slate-200/70 space-y-1 text-[10px] text-slate-600"
+            >
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                <span>5 &amp; 12 Des: Pelatihan Luring</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>9 &amp; 16 Des: Batas Presensi Portal</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kartu Sesi & Tautan Penting -->
+          <div class="rounded-2xl bg-uad-navy text-white p-4">
+            <div
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-medium text-amber-300 mb-2.5"
+            >
+              <i data-lucide="folder-git-2" class="w-3 h-3"></i>
+              <span>Google Classroom Resmi</span>
+            </div>
+            <h4 class="text-sm font-semibold leading-snug">
+              Kode Kelas: rnqf5cmr
+            </h4>
+            <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
+              Wajib bergabung untuk unggah Sertifikat Asesmen Awal, Resume
+              Folio, &amp; LK Pasca Pelatihan.
+            </p>
+            <a
+              href="https://classroom.google.com/c/ODkwNzQ4NTM0OTUy?cjc=rnqf5cmr"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-3.5 w-full py-2 px-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5"
+            >
+              <span>Buka Google Classroom</span>
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </aside>
+
+        <!-- FLOATING BOTTOM NAVIGATION BAR (Mobile) -->
+        <nav
+          id="mobile-bottom-nav"
+          class="fixed bottom-3 left-3 right-3 z-[1000000] glass-surface rounded-2xl shadow-lg px-2 py-1.5 justify-around items-center border border-slate-200"
+        >
+          <!-- Dirender dinamis via JS -->
+        </nav>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+     MODAL PENGATURAN PENGINGAT NOTIFIKASI (USER CONSENT)
+     ========================================================================= -->
+    <div
+      id="notif-modal"
+      class="hidden fixed inset-0 z-[1000003] bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 shadow-xl"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2.5">
+            <div
+              class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"
+            >
+              <i data-lucide="bell-ring" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">
+              Pengaturan Notifikasi
+            </h3>
+          </div>
+          <button
+            type="button"
+            onclick="closeNotificationConsentModal()"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+          Pilih persetujuan pengingat otomatis untuk membantu Anda menyelesaikan
+          seluruh syarat kelulusan <strong>Soft Skills Tahap 1</strong> tepat
+          waktu:
+        </p>
+
+        <div class="space-y-2.5 mb-5 text-xs">
+          <div
+            class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between"
+          >
+            <div>
+              <div class="font-semibold text-slate-800">
+                Pengingat H-1 Pelatihan &amp; Almamater
+              </div>
+              <div class="text-[11px] text-slate-500">
+                Sarapan, bekal mandiri, alat tulis, hadir 15 menit awal
+              </div>
+            </div>
+            <i
+              data-lucide="check-circle-2"
+              class="w-4 h-4 text-brand-600 shrink-0"
+            ></i>
+          </div>
+          <div
+            class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between"
+          >
+            <div>
+              <div class="font-semibold text-slate-800">
+                Tenggat Presensi Portal (Refleksi 20 Kata)
+              </div>
+              <div class="text-[11px] text-slate-500">
+                Maks. 9 Des (Sesi 1) &amp; 16 Des 2026 (Sesi 2)
+              </div>
+            </div>
+            <i
+              data-lucide="check-circle-2"
+              class="w-4 h-4 text-brand-600 shrink-0"
+            ></i>
+          </div>
+          <div
+            class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between"
+          >
+            <div>
+              <div class="font-semibold text-slate-800">
+                Deadline Tugas Pasca Pelatihan (H+6)
+              </div>
+              <div class="text-[11px] text-slate-500">
+                LK 3.2, LK 4.3, LK 4.4, My Action Plan, &amp; DMM
+              </div>
+            </div>
+            <i
+              data-lucide="check-circle-2"
+              class="w-4 h-4 text-brand-600 shrink-0"
+            ></i>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button
+            type="button"
+            onclick="revokeUserNotificationConsent()"
+            class="flex-1 py-2.5 px-3 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"
+          >
+            Nonaktifkan
+          </button>
+          <button
+            type="button"
+            onclick="requestUserNotificationConsent(true)"
+            class="flex-1 py-2.5 px-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition"
+          >
+            Izinkan &amp; Uji Notifikasi
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================================
+     SCRIPT UTAMA (SUPABASE HYBRID + PWA SERVICE WORKER + NOTIFICATION ENGINE)
+     ========================================================================= -->
+    <script type="module">
+      import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+      // =========================================================================
+      // 1. KONFIGURASI DEPLOYMENT (SAKLAR UTAMA)
+      // =========================================================================
+      const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & data dummy hilang 100% dan terhubung ke Supabase
+      const SUPABASE_URL = "https://stjcgmnbtrlxgckijlii.supabase.co";
+      const SUPABASE_ANON_KEY =
+        "sb_publishable_V1c6w6Jaxd3LJn0tdeHnhA_CpPjQol0";
+
+      let supabase = null;
+      if (!IS_PREVIEW) {
+        supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+
+      // =========================================================================
+      // 2. PENDAFTARAN SERVICE WORKER DINAMIS (PWA 1-FILE VIA BLOB)
+      // =========================================================================
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+      const CACHE_NAME = 'softskills-uad-v1';
+      self.addEventListener('install', (e) => self.skipWaiting());
+      self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+      self.addEventListener('fetch', (e) => {
+        e.respondWith(fetch(e.request).catch(() => new Response('Offline mode')));
+      });
+      self.addEventListener('notificationclick', (e) => {
+        e.notification.close();
+        e.waitUntil(clients.openWindow('/'));
+      });
+    `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+
+      // =========================================================================
+      // 3. DATA REFERENSI STATIS DARI PPT TECHNICAL MEETING UAD 2026
+      //    (Kurikulum resmi yang tampil untuk semua pengguna)
+      // =========================================================================
+      const KURIKULUM_PPT = {
+        linimasa: [
+          {
+            tanggal: "30 Okt – 15 Nov 2026",
+            judul: "Pendaftaran via Portal Mahasiswa",
+            detail:
+              "Memilih salah satu tanggal pelatihan (Sesi 1 atau Sesi 2).",
+          },
+          {
+            tanggal: "28 November 2026",
+            judul: "Technical Meeting Offline (Kampus 4 UAD)",
+            detail:
+              "Presensi 1 di portal (refleksi min. 20 kata) & kumpulkan hardcopy resume folio.",
+          },
+          {
+            tanggal: "5 Desember 2026",
+            judul: "Pelaksanaan Pelatihan Soft Skills Sesi 1",
+            detail:
+              "Pukul 07.00 – 11.40 WIB luring di kelas (maks. 35 mahasiswa/kelas).",
+          },
+          {
+            tanggal: "12 Desember 2026",
+            judul: "Pelaksanaan Pelatihan Soft Skills Sesi 2",
+            detail:
+              "Pukul 07.00 – 11.40 WIB luring di kelas + Presensi 2 di portal.",
+          },
+        ],
+        rundown: [
+          {
+            waktu: "07.00 – 07.45",
+            kegiatan: "Pengkondisian di kelas masing-masing",
+            pic: "Co-Trainer",
+          },
+          {
+            waktu: "07.45 – 08.00",
+            kegiatan: "Pembukaan dan perkenalan",
+            pic: "Trainer & Co-Trainer",
+          },
+          {
+            waktu: "08.00 – 09.00",
+            kegiatan: "Materi 1: Takwa, Amanah dan Adab Sebagai Pembelajar",
+            pic: "Trainer",
+          },
+          {
+            waktu: "09.00 – 09.10",
+            kegiatan: "Ice Breaking",
+            pic: "Co-Trainer",
+          },
+          {
+            waktu: "09.10 – 10.10",
+            kegiatan: "Materi 2: My Career Journey",
+            pic: "Trainer",
+          },
+          {
+            waktu: "10.10 – 10.20",
+            kegiatan: "Ice Breaking",
+            pic: "Co-Trainer",
+          },
+          {
+            waktu: "10.20 – 11.20",
+            kegiatan: "Materi 3: Skills for Success",
+            pic: "Trainer",
+          },
+          {
+            waktu: "11.20 – 11.30",
+            kegiatan: "Penyampaian informasi penugasan dan syarat kelulusan",
+            pic: "Co-Trainer",
+          },
+          {
+            waktu: "11.30 – 11.40",
+            kegiatan: "Foto bersama dan pembubaran peserta",
+            pic: "Co-Trainer",
+          },
+        ],
+        tataTertib: [
+          "Wajib sarapan sebelum mengikuti Pelatihan Soft Skills Tahap 1.",
+          "Wajib membawa bekal makanan dan air minum secara mandiri.",
+          "Hadir di kampus maksimal 15 menit sebelum acara dimulai (pukul 06.45 WIB).",
+          "Berpenampilan rapi, sopan, dan wajib mengenakan Jas Almamater UAD.",
+          "Wajib membawa alat tulis secara mandiri.",
+          "Wajib mengisi presensi di portal.uad.ac.id dengan refleksi minimal 20 kata.",
+        ],
+        syaratAkademik: [
+          "Salah satu poin wajib dalam Surat Keterangan Pendamping Ijazah (SKPI).",
+          "Syarat wajib pendaftaran Seminar Proposal.",
+          "Syarat wajib pendaftaran Ujian Skripsi.",
+          "Syarat pendaftaran Beasiswa internal di Universitas Ahmad Dahlan.",
+        ],
+        layananKampus: [
+          {
+            nama: "Satgas PPKS UAD",
+            kontak: "0851 8310 1960",
+            jadwal: "Hotline 24 Jam • satgasppks.uad.ac.id",
+            warna: "emerald",
+          },
+          {
+            nama: "Konseling Sebaya UAD",
+            kontak: "t.me/CounselingUAD",
+            jadwal: "Telegram @CounselingUAD & Janji Offline",
+            warna: "brand",
+          },
+          {
+            nama: "Klinik UAD (Kampus 1, 3, 4)",
+            kontak: "0821 2252 616",
+            jadwal: "Kampus 4: Sen–Jum 08.00–14.00 WIB",
+            warna: "amber",
+          },
+        ],
+      };
+
+      // =========================================================================
+      // 4. STATE APLIKASI & DATA DUMMY MINIMALIS (HANYA UNTUK IS_PREVIEW = true)
+      // =========================================================================
+      const state = {
+        currentUser: null, // { id, role: 'user' | 'admin', nama, nim, kelas, sesi, notif_consent }
+        activeTab: "dashboard",
+        searchQuery: "",
+        notifBannerDismissed: false,
+        materiTugas: [],
+        pengumuman: [],
+        pesertaList: [],
+        completedTaskIds: new Set(),
+        reminderIntervalId: null,
+        appLogoUrl: "",
+        parsedPdfCandidates: [],
+      };
+
+      // Render Logo Kustom pada Halaman Login & Sidebar
+      function applyBrandLogoUI() {
+        const loginLogoEl = document.getElementById("login-brand-logo");
+        const sidebarLogoEl = document.getElementById("sidebar-brand-logo");
+        const url = state.appLogoUrl;
+
+        if (url) {
+          if (loginLogoEl) {
+            loginLogoEl.className =
+              "w-11 h-11 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-xs shrink-0 overflow-hidden p-1";
+            loginLogoEl.innerHTML = `<img src="${url}" alt="Logo Portal" class="w-full h-full object-contain rounded-xl" />`;
+          }
+          if (sidebarLogoEl) {
+            sidebarLogoEl.className =
+              "w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center shadow-xs shrink-0 overflow-hidden p-1";
+            sidebarLogoEl.innerHTML = `<img src="${url}" alt="Logo Portal" class="w-full h-full object-contain rounded-lg" />`;
+          }
+        } else {
+          if (loginLogoEl) {
+            loginLogoEl.className =
+              "w-11 h-11 rounded-2xl bg-brand-500 text-white flex items-center justify-center shadow-glass shrink-0 overflow-hidden";
+            loginLogoEl.innerHTML = `<i data-lucide="graduation-cap" class="w-6 h-6"></i>`;
+          }
+          if (sidebarLogoEl) {
+            sidebarLogoEl.className =
+              "w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-glass shrink-0 overflow-hidden";
+            sidebarLogoEl.innerHTML = `<i data-lucide="graduation-cap" class="w-5 h-5"></i>`;
+          }
+          lucide.createIcons();
+        }
+      }
+
+      async function loadBrandLogoConfig() {
+        if (IS_PREVIEW) {
+          const savedLogo = localStorage.getItem("uad_ss_preview_logo");
+          if (savedLogo) state.appLogoUrl = savedLogo;
+          applyBrandLogoUI();
+          return;
+        }
+
+        try {
+          const { data } = await supabase
+            .from("pengaturan_portal")
+            .select("nilai")
+            .eq("kunci", "logo_url")
+            .maybeSingle();
+
+          if (data?.nilai) {
+            state.appLogoUrl = data.nilai;
+          }
+        } catch (_) {
+          // Gunakan logo ikon bawaan jika tabel pengaturan belum diisi
+        }
+        applyBrandLogoUI();
+      }
+
+      // Data dummy minimalis (maksimal 2 baris per entitas, HANYA diisi jika IS_PREVIEW === true)
+      function initPreviewDummyData() {
+        if (!IS_PREVIEW) return;
+        state.pesertaList = [
+          {
+            id: "u-1",
+            nim: "2538016028",
+            nama_lengkap: "Iqbal Fadil",
+            prodi: "Sistem Informasi",
+            kelas: "Kelas 73",
+            sesi_pilihan: "Sesi 1 (5 Des 2026)",
+            password: "uad2026",
+            notif_consent: false,
+          },
+          {
+            id: "u-2",
+            nim: "2515003042",
+            nama_lengkap: "Mutiah Nur Hidayati",
+            prodi: "Pend. Bahasa & Sastra Indonesia",
+            kelas: "Kelas 23",
+            sesi_pilihan: "Sesi 2 (12 Des 2026)",
+            password: "uad2026",
+            notif_consent: true,
+          },
+        ];
+        state.materiTugas = [
+          {
+            id: "mt-1",
+            kategori: "materi",
+            judul: "Materi 1: Takwa, Amanah dan Adab Sebagai Pembelajar",
+            deskripsi:
+              "Internalisasi nilai-nilai Islam dan karakter Tangguh sebagai mahasiswa pembelajar UAD.",
+            rubrik_ketentuan:
+              "Simak video resmi dan buat resume tulisan tangan 1 halaman penuh kertas folio bergaris (bukan binder).",
+            tautan_url: "https://youtu.be/dewcYJ0h_lI",
+            deadline_label: "Pra-Pelatihan (H-1 TM pukul 23.59 WIB)",
+            deadline_iso: "2026-11-27T23:59:00+07:00",
+          },
+          {
+            id: "mt-2",
+            kategori: "materi",
+            judul: "Materi 2: My Career Journey & Pemetaan RIASEC",
+            deskripsi:
+              "Merancang target 5 tahun ke depan (2026–2031) serta membaca skor asesmen minat karier RIASEC.",
+            rubrik_ketentuan:
+              "Simak video pembelajaran dan unduh hasil asesmen awal dari email Anda.",
+            tautan_url: "https://youtu.be/Sj9BcJMiWkc",
+            deadline_label: "Pra-Pelatihan",
+            deadline_iso: "2026-11-27T23:59:00+07:00",
+          },
+          {
+            id: "mt-3",
+            kategori: "materi",
+            judul: "Materi 3: Skills for Success",
+            deskripsi:
+              "Penguatan 5 kompetensi inti: Komunikasi, Kepemimpinan, Profesionalisme, Kerja Tim, dan Analitis.",
+            rubrik_ketentuan:
+              "Simak video materi ketiga untuk melengkapi resume 3 video dalam 1 halaman folio bergaris.",
+            tautan_url: "https://youtu.be/4H9HtQRzk_0",
+            deadline_label: "Pra-Pelatihan",
+            deadline_iso: "2026-11-27T23:59:00+07:00",
+          },
+          {
+            id: "mt-4",
+            kategori: "tugas_pra",
+            judul: 'Vlog Short Video "Inilah Kisahku" & Asesmen Awal',
+            deskripsi:
+              "Vlog durasi minimal 2–3 menit (>3 menit untuk nilai 91–100) berisi perjalanan hidup, kegagalan, kebangkitan, dan cita-cita.",
+            rubrik_ketentuan:
+              "Wajah terlihat jelas, tanpa dubbing/meme berlebihan/tarian. Follow @pkkbimawauad & @kemahasiswaan_uad, akun publik.",
+            tautan_url: "https://bit.ly/Contoh-Video-Inilah-Kisahku-SS1-2026",
+            deadline_label: "Maksimal H-1 Pelatihan",
+            deadline_iso: "2026-12-04T23:59:00+07:00",
+          },
+          {
+            id: "mt-5",
+            kategori: "tugas_pasca",
+            judul:
+              "LK 3.2, LK 4.3, LK 4.4, My Action Plan & Dahlan Muda Mengabdi",
+            deskripsi:
+              "Seluruh lembar kerja pasca pelatihan + tugas kelompok Dahlan Muda Mengabdi (maks. 5 orang beda prodi/fakultas).",
+            rubrik_ketentuan:
+              "LK 4.4 wajib target IPK > 3.00 & min. 3 kegiatan/semester. DMM wajib vlog min. 30 detik + laporan.",
+            tautan_url: "https://bit.ly/Panduan-Pelaksanaan-DMM-SS1-2026",
+            deadline_label: "Maksimal +6 Hari Setelah Pelatihan",
+            deadline_iso: "2026-12-11T23:59:00+07:00",
+          },
+        ];
+        state.pengumuman = [
+          {
+            id: "pg-1",
+            tipe: "pengumuman",
+            judul: "Wajib Bergabung Google Classroom Kelas 23 & 73",
+            isi: "Seluruh peserta wajib masuk ke Google Classroom menggunakan kode rnqf5cmr dan mengunggah Sertifikat Sosialisasi serta Hasil Asesmen Awal.",
+            waktu_pelaksanaan: "Segera Sebelum Pelatihan",
+            is_important: true,
+          },
+          {
+            id: "pg-2",
+            tipe: "pengumuman",
+            judul: "Batas Waktu Presensi Portal & Refleksi 20 Kata",
+            isi: "Presensi Sesi 1 (5 Des) ditutup 9 Des 2026 pukul 23.59 WIB. Presensi Sesi 2 (12 Des) ditutup 16 Des 2026 pukul 23.59 WIB.",
+            waktu_pelaksanaan: "9 & 16 Desember 2026",
+            is_important: true,
+          },
+        ];
+        state.completedTaskIds = new Set(["mt-1"]);
+      }
+
+      // =========================================================================
+      // 5. FUNGSI UTILITAS UI (TOAST & MODAL KONFIRMASI)
+      // =========================================================================
+      window.showToast = function (title, message, type = "info") {
+        const container = document.getElementById("toast-container");
+        const colors = {
+          success: "border-emerald-200 bg-white text-slate-900",
+          error: "border-red-200 bg-white text-slate-900",
+          info: "border-brand-200 bg-white text-slate-900",
+        };
+        const iconMap = {
+          success:
+            '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>',
+          error:
+            '<i data-lucide="alert-circle" class="w-4 h-4 text-red-600"></i>',
+          info: '<i data-lucide="bell" class="w-4 h-4 text-brand-600"></i>',
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto rounded-2xl border p-3.5 shadow-lg flex items-start gap-3 transition-all duration-300 ${colors[type] || colors.info}`;
+        el.innerHTML = `
+      <div class="mt-0.5 shrink-0">${iconMap[type] || iconMap.info}</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-xs font-semibold">${title}</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">${message}</div>
+      </div>
+    `;
+        container.appendChild(el);
+        lucide.createIcons();
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transform = "translateY(-6px)";
+          setTimeout(() => el.remove(), 300);
+        }, 4200);
+      };
+
+      window.showConfirmDialog = function (title, message) {
+        return new Promise((resolve) => {
+          const modal = document.getElementById("confirm-modal");
+          document.getElementById("confirm-title").textContent = title;
+          document.getElementById("confirm-message").textContent = message;
+          modal.classList.remove("hidden");
+
+          const cleanup = (result) => {
+            modal.classList.add("hidden");
+            document.getElementById("confirm-ok-btn").onclick = null;
+            document.getElementById("confirm-cancel-btn").onclick = null;
+            resolve(result);
+          };
+          document.getElementById("confirm-ok-btn").onclick = () =>
+            cleanup(true);
+          document.getElementById("confirm-cancel-btn").onclick = () =>
+            cleanup(false);
+        });
+      };
+
+      // =========================================================================
+      // 6. SISTEM AUTENTIKASI HYBRID (LOGIN & SESSION)
+      // =========================================================================
+      window.switchLoginRole = function (role) {
+        const tabUser = document.getElementById("tab-login-user");
+        const tabAdmin = document.getElementById("tab-login-admin");
+        const formUser = document.getElementById("form-login-user");
+        const formAdmin = document.getElementById("form-login-admin");
+
+        if (role === "user") {
+          tabUser.className =
+            "py-2 px-3 rounded-lg text-xs font-semibold bg-white text-brand-600 shadow-xs transition";
+          tabAdmin.className =
+            "py-2 px-3 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+          formUser.classList.remove("hidden");
+          formAdmin.classList.add("hidden");
+        } else {
+          tabAdmin.className =
+            "py-2 px-3 rounded-lg text-xs font-semibold bg-white text-uad-navy shadow-xs transition";
+          tabUser.className =
+            "py-2 px-3 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+          formAdmin.classList.remove("hidden");
+          formUser.classList.add("hidden");
+        }
+      };
+
+      // Login Mahasiswa (Mencocokkan NIM & Password di Tabel peserta_softskills)
+      window.handleUserLogin = async function (e) {
+        e.preventDefault();
+        const nim = document.getElementById("user-nim-input").value.trim();
+        const password = document
+          .getElementById("user-pass-input")
+          .value.trim();
+        const btn = document.getElementById("btn-submit-user");
+
+        btn.disabled = true;
+        btn.innerHTML = "<span>Memverifikasi NIM...</span>";
+
+        try {
+          if (IS_PREVIEW) {
+            const found = state.pesertaList.find(
+              (p) => p.nim === nim && p.password === password,
+            );
+            if (!found)
+              throw new Error(
+                "NIM atau kata sandi tidak ditemukan di data preview.",
+              );
+            enterWorkspace({
+              id: found.id,
+              role: "user",
+              nama: found.nama_lengkap,
+              nim: found.nim,
+              kelas: found.kelas,
+              sesi: found.sesi_pilihan,
+              notif_consent: found.notif_consent,
+            });
+          } else {
+            const { data, error } = await supabase
+              .from("peserta_softskills")
+              .select("*")
+              .eq("nim", nim)
+              .eq("password", password)
+              .maybeSingle();
+
+            if (error) throw error;
+            if (!data)
+              throw new Error(
+                "NIM atau kata sandi tidak valid. Hubungi Co-Trainer kelas Anda.",
+              );
+
+            localStorage.setItem("uad_ss_user_session", JSON.stringify(data));
+            enterWorkspace({
+              id: data.id,
+              role: "user",
+              nama: data.nama_lengkap,
+              nim: data.nim,
+              kelas: data.kelas,
+              sesi: data.sesi_pilihan,
+              notif_consent: Boolean(data.notif_consent),
+            });
+          }
+        } catch (err) {
+          showToast("Gagal Masuk", err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML =
+            '<span>Masuk ke Portal Peserta</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+          lucide.createIcons();
+        }
+      };
+
+      // Login Admin / Co-Trainer (Supabase Authentication)
+      window.handleAdminLogin = async function (e) {
+        e.preventDefault();
+        const email = document.getElementById("admin-email-input").value.trim();
+        const password = document
+          .getElementById("admin-pass-input")
+          .value.trim();
+        const btn = document.getElementById("btn-submit-admin");
+
+        btn.disabled = true;
+        btn.innerHTML = "<span>Mengautentikasi...</span>";
+
+        try {
+          if (IS_PREVIEW) {
+            enterWorkspace({
+              id: "admin-preview",
+              role: "admin",
+              nama: "Co-Trainer Kelas 73 & 23",
+              nim: email || "trainer@webmail.uad.ac.id",
+              kelas: "Trainer & Co-Trainer",
+              sesi: "Semua Sesi",
+              notif_consent: true,
+            });
+          } else {
+            const { data, error } = await supabase.auth.signInWithPassword({
+              email,
+              password,
+            });
+            if (error) throw error;
+            enterWorkspace({
+              id: data.user.id,
+              role: "admin",
+              nama: data.user.email.split("@")[0],
+              nim: data.user.email,
+              kelas: "Pengelola Kelas",
+              sesi: "Sesi 1 & 2",
+              notif_consent: true,
+            });
+          }
+        } catch (err) {
+          showToast("Autentikasi Admin Gagal", err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML =
+            '<span>Masuk sebagai Pengelola</span><i data-lucide="shield-check" class="w-4 h-4"></i>';
+          lucide.createIcons();
+        }
+      };
+
+      // Quick Login (Hanya berjalan jika IS_PREVIEW === true)
+      window.quickPreviewLogin = function (role) {
+        if (!IS_PREVIEW) return;
+        if (role === "user") {
+          const sample = state.pesertaList[0];
+          enterWorkspace({
+            id: sample.id,
+            role: "user",
+            nama: sample.nama_lengkap,
+            nim: sample.nim,
+            kelas: sample.kelas,
+            sesi: sample.sesi_pilihan,
+            notif_consent: sample.notif_consent,
+          });
+        } else {
+          enterWorkspace({
+            id: "admin-preview",
+            role: "admin",
+            nama: "Iqbal Fadil (Co-Trainer)",
+            nim: "Kelas 73 & 23",
+            kelas: "Admin / Co-Trainer",
+            sesi: "Semua Sesi",
+            notif_consent: true,
+          });
+        }
+      };
+
+      window.handleLogout = async function () {
+        const ok = await showConfirmDialog(
+          "Keluar dari Portal",
+          "Anda akan keluar dari sesi saat ini dan kembali ke halaman login.",
+        );
+        if (!ok) return;
+
+        if (!IS_PREVIEW) {
+          if (state.currentUser?.role === "admin") {
+            await supabase.auth.signOut();
+          }
+          localStorage.removeItem("uad_ss_user_session");
+        }
+        if (state.reminderIntervalId) clearInterval(state.reminderIntervalId);
+
+        state.currentUser = null;
+        document.getElementById("workspace-view").classList.add("hidden");
+        document.getElementById("login-view").classList.remove("hidden");
+        showToast(
+          "Berhasil Keluar",
+          "Sesi Anda telah ditutup dengan aman.",
+          "info",
+        );
+      };
+
+      // =========================================================================
+      // 7. SINKRONISASI DATA SUPABASE REALTIME / PRODUKSI
+      // =========================================================================
+      async function loadAllWorkspaceData() {
+        if (IS_PREVIEW) return;
+
+        try {
+          const [resMateri, resPengumuman] = await Promise.all([
+            supabase
+              .from("materi_tugas")
+              .select("*")
+              .order("created_at", { ascending: true }),
+            supabase
+              .from("pengumuman_jadwal")
+              .select("*")
+              .order("created_at", { ascending: false }),
+          ]);
+
+          if (resMateri.error) throw resMateri.error;
+          if (resPengumuman.error) throw resPengumuman.error;
+
+          state.materiTugas = resMateri.data || [];
+          state.pengumuman = resPengumuman.data || [];
+
+          if (state.currentUser.role === "user") {
+            const { data: progData } = await supabase
+              .from("progres_tugas_peserta")
+              .select("materi_tugas_id")
+              .eq("peserta_id", state.currentUser.id)
+              .eq("status_selesai", true);
+            state.completedTaskIds = new Set(
+              (progData || []).map((r) => r.materi_tugas_id),
+            );
+          } else {
+            const { data: pesertaData } = await supabase
+              .from("peserta_softskills")
+              .select("*")
+              .order("created_at", { ascending: false });
+            state.pesertaList = pesertaData || [];
+          }
+        } catch (err) {
+          showToast(
+            "Koneksi Database",
+            "Gagal memuat data terbaru dari Supabase: " + err.message,
+            "error",
+          );
+        }
+      }
+
+      async function enterWorkspace(userObj) {
+        state.currentUser = userObj;
+        state.activeTab = "dashboard";
+
+        document.getElementById("login-view").classList.add("hidden");
+        document.getElementById("workspace-view").classList.remove("hidden");
+
+        // Update Profil Panel Kanan & Header
+        document.getElementById("right-profile-name").textContent =
+          userObj.nama;
+        document.getElementById("right-profile-meta").textContent =
+          `${userObj.nim} • ${userObj.kelas}`;
+        document.getElementById("header-role-text").textContent =
+          userObj.role === "admin" ? "Admin / Co-Trainer" : userObj.kelas;
+
+        await loadAllWorkspaceData();
+        renderNavigation();
+        renderMiniCalendar();
+        updateNotificationStatusUI();
+        renderActiveTab();
+
+        if (
+          userObj.notif_consent &&
+          "Notification" in window &&
+          Notification.permission === "granted"
+        ) {
+          startReminderScheduler();
+        }
+      }
+
+      // =========================================================================
+      // 8. SISTEM NOTIFIKASI PENGINGAT BERBASIS PERSETUJUAN USER (OPT-IN)
+      // =========================================================================
+      function updateNotificationStatusUI() {
+        const user = state.currentUser;
+        if (!user) return;
+
+        const browserGranted =
+          "Notification" in window && Notification.permission === "granted";
+        const isEnabled = Boolean(user.notif_consent) && browserGranted;
+
+        const banner = document.getElementById("notif-consent-banner");
+        const dot = document.getElementById("right-notif-dot");
+        const label = document.getElementById("right-notif-label");
+        const sidebarDesc = document.getElementById("sidebar-notif-desc");
+        const sidebarBtn = document.getElementById("sidebar-notif-btn");
+
+        if (isEnabled) {
+          banner.classList.add("hidden");
+          dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+          label.textContent = "Pengingat Aktif";
+          sidebarDesc.textContent =
+            "Pengingat jadwal & batas tugas aktif untuk akun Anda.";
+          sidebarBtn.textContent = "Kelola Pengingat";
+        } else {
+          if (!state.notifBannerDismissed) banner.classList.remove("hidden");
+          dot.className = "w-2 h-2 rounded-full bg-slate-400";
+          label.textContent = "Pengingat Nonaktif";
+          sidebarDesc.textContent =
+            "Aktifkan notifikasi browser agar tidak terlewat batas presensi & tugas H+6.";
+          sidebarBtn.textContent = "Aktifkan Pengingat";
+        }
+      }
+
+      window.dismissNotifBanner = function () {
+        state.notifBannerDismissed = true;
+        document.getElementById("notif-consent-banner").classList.add("hidden");
+      };
+
+      window.openNotificationConsentModal = function () {
+        document.getElementById("notif-modal").classList.remove("hidden");
+        lucide.createIcons();
+      };
+
+      window.closeNotificationConsentModal = function () {
+        document.getElementById("notif-modal").classList.add("hidden");
+      };
+
+      window.requestUserNotificationConsent = async function (
+        sendTest = false,
+      ) {
+        if (!("Notification" in window)) {
+          showToast(
+            "Tidak Didukung",
+            "Browser Anda tidak mendukung fitur notifikasi desktop/mobile.",
+            "error",
+          );
+          return;
+        }
+
+        try {
+          const permission = await Notification.requestPermission();
+          if (permission !== "granted") {
+            showToast(
+              "Izin Ditolak",
+              "Anda belum memberikan izin notifikasi pada pengaturan browser.",
+              "error",
+            );
+            return;
+          }
+
+          state.currentUser.notif_consent = true;
+
+          // Simpan status persetujuan ke Supabase jika mode produksi & role user
+          if (!IS_PREVIEW && state.currentUser.role === "user") {
+            await supabase
+              .from("peserta_softskills")
+              .update({ notif_consent: true })
+              .eq("id", state.currentUser.id);
+          }
+
+          closeNotificationConsentModal();
+          updateNotificationStatusUI();
+          startReminderScheduler();
+
+          showToast(
+            "Pengingat Diaktifkan",
+            "Terima kasih! Pengingat jadwal & deadline Soft Skills UAD telah aktif.",
+            "success",
+          );
+
+          if (sendTest) {
+            triggerBrowserNotification(
+              "Pengingat Soft Skills Tahap 1 UAD",
+              "Notifikasi aktif! Jangan lupa membawa Jas Almamater, bekal mandiri, dan mengisi presensi portal.",
+            );
+          }
+        } catch (err) {
+          showToast("Gagal Mengaktifkan", err.message, "error");
+        }
+      };
+
+      window.revokeUserNotificationConsent = async function () {
+        state.currentUser.notif_consent = false;
+        if (state.reminderIntervalId) clearInterval(state.reminderIntervalId);
+
+        if (!IS_PREVIEW && state.currentUser.role === "user") {
+          await supabase
+            .from("peserta_softskills")
+            .update({ notif_consent: false })
+            .eq("id", state.currentUser.id);
+        }
+
+        closeNotificationConsentModal();
+        updateNotificationStatusUI();
+        showToast(
+          "Pengingat Dinonaktifkan",
+          "Anda tidak akan menerima pengingat browser lagi.",
+          "info",
+        );
+      };
+
+      function triggerBrowserNotification(title, body) {
+        if (
+          !("Notification" in window) ||
+          Notification.permission !== "granted"
+        )
+          return;
+        if (!state.currentUser?.notif_consent) return;
+
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready.then((reg) => {
+            reg.showNotification(title, {
+              body,
+              tag: "softskills-uad-reminder",
+              renotify: true,
+            });
+          });
+        } else {
+          new Notification(title, { body });
+        }
+      }
+
+      function startReminderScheduler() {
+        if (state.reminderIntervalId) clearInterval(state.reminderIntervalId);
+
+        const checkUpcomingDeadlines = () => {
+          if (!state.currentUser?.notif_consent) return;
+          const now = Date.now();
+          const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+
+          state.materiTugas.forEach((item) => {
+            if (!item.deadline_iso) return;
+            if (state.completedTaskIds.has(item.id)) return;
+
+            const targetTime = new Date(item.deadline_iso).getTime();
+            const diff = targetTime - now;
+
+            if (diff > 0 && diff <= threeDaysMs) {
+              const storageKey = `notified_${state.currentUser.id}_${item.id}`;
+              if (!sessionStorage.getItem(storageKey)) {
+                triggerBrowserNotification(
+                  `Pengingat Tenggat: ${item.judul}`,
+                  `Batas waktu: ${item.deadline_label}. Segera lengkapi di Google Classroom / Portal UAD.`,
+                );
+                sessionStorage.setItem(storageKey, "1");
+              }
+            }
+          });
+        };
+
+        checkUpcomingDeadlines();
+        state.reminderIntervalId = setInterval(
+          checkUpcomingDeadlines,
+          60 * 1000,
+        );
+      }
+
+      // =========================================================================
+      // 9. NAVIGASI & RENDER KONTEN UTAMA
+      // =========================================================================
+      function getMenuItems() {
+        const base = [
+          { id: "dashboard", label: "Dashboard", icon: "home" },
+          { id: "materi", label: "Materi & Video", icon: "book-open" },
+          {
+            id: "penugasan",
+            label: "Penugasan & Rubrik",
+            icon: "check-square",
+          },
+          {
+            id: "jadwal",
+            label: "Jadwal & Tata Tertib",
+            icon: "calendar-clock",
+          },
+          { id: "layanan", label: "Info & Layanan UAD", icon: "life-buoy" },
+        ];
+        if (state.currentUser?.role === "admin") {
+          base.push({ id: "admin", label: "Kelola Data", icon: "sliders" });
+        }
+        return base;
+      }
+
+      function renderNavigation() {
+        const menus = getMenuItems();
+        const sidebarEl = document.getElementById("sidebar-nav-list");
+        const mobileEl = document.getElementById("mobile-bottom-nav");
+
+        sidebarEl.innerHTML = menus
+          .map((m) => {
+            const active = state.activeTab === m.id;
+            return `
+        <button type="button" onclick="setActiveTab('${m.id}')"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition ${
+            active
+              ? "bg-brand-50 text-brand-600 font-semibold"
+              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+          }">
+          <i data-lucide="${m.icon}" class="w-4 h-4 ${active ? "text-brand-600" : "text-slate-400"}"></i>
+          <span>${m.label}</span>
+        </button>
+      `;
+          })
+          .join("");
+
+        mobileEl.innerHTML = menus
+          .map((m) => {
+            const active = state.activeTab === m.id;
+            return `
+        <button type="button" onclick="setActiveTab('${m.id}')"
+          class="flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-medium transition ${
+            active
+              ? "text-brand-600 bg-brand-50 font-semibold"
+              : "text-slate-500"
+          }">
+          <i data-lucide="${m.icon}" class="w-4 h-4 mb-0.5"></i>
+          <span class="truncate max-w-[64px]">${m.label.split(" ")[0]}</span>
+        </button>
+      `;
+          })
+          .join("");
+
+        lucide.createIcons();
+      }
+
+      window.setActiveTab = function (tabId) {
+        state.activeTab = tabId;
+        renderNavigation();
+        renderActiveTab();
+      };
+
+      window.handleSearchFilter = function (val) {
+        state.searchQuery = val.toLowerCase().trim();
+        renderActiveTab();
+      };
+
+      function renderMiniCalendar() {
+        // Desember 2026 dimulai pada hari Selasa (index 2: Min=0, Sen=1, Sel=2)
+        const grid = document.getElementById("mini-calendar-grid");
+        const blanks = 2;
+        const daysInDec = 31;
+        const sessionDays = new Set([5, 12]);
+        const deadlineDays = new Set([9, 16]);
+
+        let html = "";
+        for (let i = 0; i < blanks; i++) {
+          html += `<span class="py-1 text-slate-300"></span>`;
+        }
+        for (let d = 1; d <= daysInDec; d++) {
+          let cls = "py-1 rounded-full text-slate-700";
+          if (sessionDays.has(d))
+            cls =
+              "py-1 rounded-full bg-brand-500 text-white font-semibold shadow-xs";
+          else if (deadlineDays.has(d))
+            cls = "py-1 rounded-full bg-amber-100 text-amber-800 font-semibold";
+          html += `<span class="${cls}">${d}</span>`;
+        }
+        grid.innerHTML = html;
+      }
+
+      function renderActiveTab() {
+        const container = document.getElementById("dynamic-content-area");
+        const heading = document.getElementById("page-heading");
+        const sub = document.getElementById("page-subheading");
+
+        const titles = {
+          dashboard: [
+            "Dashboard",
+            "Ringkasan kurikulum, progres penugasan, dan linimasa Soft Skills Tahap 1",
+          ],
+          materi: [
+            "Materi & Video Pembelajaran",
+            "3 Modul inti, panduan skor RIASEC, dan 5 kompetensi Soft Skills UAD",
+          ],
+          penugasan: [
+            "Penugasan & Rubrik Penilaian",
+            "Checklist tugas Pra-Pelatihan dan Pasca-Pelatihan (deadline +6 hari)",
+          ],
+          jadwal: [
+            "Jadwal & Tata Tertib",
+            "Rundown sesi luring 07.00–11.40 WIB, aturan almamater, dan syarat presensi",
+          ],
+          layanan: [
+            "Pengumuman & Layanan Kampus",
+            "Informasi Co-Trainer, Satgas PPKS, Konseling UAD, dan Klinik Kampus",
+          ],
+          admin: [
+            "Kelola Data Portal",
+            "Tambah pengumuman, materi/tugas baru, dan pantau persetujuan notifikasi peserta",
+          ],
+        };
+
+        const [t, s] = titles[state.activeTab] || titles.dashboard;
+        heading.textContent = t;
+        sub.textContent = s;
+
+        if (state.activeTab === "dashboard") renderDashboardView(container);
+        else if (state.activeTab === "materi") renderMateriView(container);
+        else if (state.activeTab === "penugasan")
+          renderPenugasanView(container);
+        else if (state.activeTab === "jadwal") renderJadwalView(container);
+        else if (state.activeTab === "layanan") renderLayananView(container);
+        else if (state.activeTab === "admin") renderAdminView(container);
+
+        lucide.createIcons();
+      }
+
+      // --- VIEW 1: DASHBOARD ---
+      function renderDashboardView(container) {
+        const totalMateri = state.materiTugas.filter(
+          (x) => x.kategori === "materi",
+        ).length;
+        const totalTugas = state.materiTugas.filter(
+          (x) => x.kategori !== "materi",
+        ).length;
+        const selesaiCount = state.completedTaskIds.size;
+
+        const filteredPengumuman = state.pengumuman.filter(
+          (p) =>
+            !state.searchQuery ||
+            p.judul.toLowerCase().includes(state.searchQuery) ||
+            p.isi.toLowerCase().includes(state.searchQuery),
+        );
+
+        container.innerHTML = `
+      <!-- 3 Kartu Statistik (Clean Pastel Tint ala Referensi) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-2xl p-5 bg-[#F4F2FF] border border-brand-100">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center">
+              <i data-lucide="book-open" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white text-brand-700">Kurikulum</span>
+          </div>
+          <div class="text-2xl font-bold text-slate-900">${totalMateri} Modul</div>
+          <div class="text-xs font-semibold text-slate-800 mt-0.5">Materi Inti Soft Skills</div>
+          <p class="text-[11px] text-slate-500 mt-1">Takwa &amp; Adab, Career Journey, Skills</p>
+        </div>
+
+        <div class="rounded-2xl p-5 bg-[#FFF7ED] border border-orange-100">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center">
+              <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white text-orange-700">Progres</span>
+          </div>
+          <div class="text-2xl font-bold text-slate-900">${selesaiCount} / ${state.materiTugas.length}</div>
+          <div class="text-xs font-semibold text-slate-800 mt-0.5">Checklist Selesai</div>
+          <p class="text-[11px] text-slate-500 mt-1">${totalTugas} penugasan pra &amp; pasca sesi</p>
+        </div>
+
+        <div class="rounded-2xl p-5 bg-[#F0F9FF] border border-sky-100">
+          <div class="flex items-center justify-between mb-3">
+            <div class="w-9 h-9 rounded-xl bg-sky-500 text-white flex items-center justify-center">
+              <i data-lucide="award" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white text-sky-700">Wajib SKPI</span>
+          </div>
+          <div class="text-2xl font-bold text-slate-900">2 Sesi</div>
+          <div class="text-xs font-semibold text-slate-800 mt-0.5">5 Des &amp; 12 Des 2026</div>
+          <p class="text-[11px] text-slate-500 mt-1">Syarat Sempro, Skripsi &amp; Beasiswa</p>
+        </div>
+      </div>
+
+      <!-- Pengumuman Terkini -->
+      <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold text-slate-900">Pengumuman &amp; Arahan Penting</h3>
+          <button type="button" onclick="setActiveTab('penugasan')" class="text-xs font-semibold text-brand-600 hover:underline">Lihat Semua Tugas →</button>
+        </div>
+        ${
+          filteredPengumuman.length === 0
+            ? `
+          <div class="text-center py-8 text-xs text-slate-400">Belum ada pengumuman yang sesuai pencarian.</div>
+        `
+            : `
+          <div class="space-y-3">
+            ${filteredPengumuman
+              .map(
+                (pg) => `
+              <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-900">${pg.judul}</span>
+                    ${pg.is_important ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Wajib</span>' : ""}
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1 leading-relaxed">${pg.isi}</p>
+                </div>
+                <span class="text-[11px] font-medium text-brand-700 bg-brand-50 px-3 py-1 rounded-full shrink-0 self-start sm:self-center">
+                  ${pg.waktu_pelaksanaan || "Info Kelas"}
+                </span>
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+        `
+        }
+      </div>
+
+      <!-- Linimasa Pelatihan Soft Skills Tahap 1 Tahun 2026 -->
+      <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle">
+        <h3 class="text-sm font-bold text-slate-900 mb-4">Linimasa Pelatihan Soft Skills Tahap 1 Tahun 2026</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          ${KURIKULUM_PPT.linimasa
+            .map(
+              (item, idx) => `
+            <div class="p-4 rounded-xl border border-slate-200/80 bg-white flex items-start gap-3">
+              <div class="w-7 h-7 rounded-lg bg-brand-50 text-brand-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                ${idx + 1}
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold text-brand-600">${item.tanggal}</div>
+                <div class="text-xs font-bold text-slate-900 mt-0.5">${item.judul}</div>
+                <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${item.detail}</p>
+              </div>
+            </div>
+          `,
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+      }
+
+      // --- VIEW 2: MATERI & VIDEO + PANDUAN RIASEC ---
+      function renderMateriView(container) {
+        const materiList = state.materiTugas.filter(
+          (m) =>
+            m.kategori === "materi" &&
+            (!state.searchQuery ||
+              m.judul.toLowerCase().includes(state.searchQuery) ||
+              m.deskripsi.toLowerCase().includes(state.searchQuery)),
+        );
+
+        container.innerHTML = `
+      <!-- Grid 3 Kartu Materi Utama -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        ${
+          materiList.length === 0
+            ? `
+          <div class="col-span-3 rounded-2xl bg-white border border-slate-200 p-8 text-center text-xs text-slate-500">
+            Belum ada data materi di database.
+          </div>
+        `
+            : materiList
+                .map(
+                  (m, idx) => `
+          <div class="rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-subtle flex flex-col justify-between">
+            <div>
+              <div class="h-28 bg-brand-500 p-4 flex flex-col justify-between text-white relative">
+                <span class="self-start text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs">
+                  Modul ${idx + 1} • 60 Menit
+                </span>
+                <div class="text-base font-bold tracking-tight">Materi Pembelajaran</div>
+              </div>
+              <div class="p-4">
+                <div class="flex items-center gap-1.5 text-[11px] text-slate-400 mb-1.5">
+                  <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                  <span>${m.deadline_label}</span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900 leading-snug">${m.judul}</h4>
+                <p class="text-xs text-slate-600 mt-2 leading-relaxed">${m.deskripsi}</p>
+                <div class="mt-3 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-[11px] text-slate-600">
+                  <strong>Ketentuan:</strong> ${m.rubrik_ketentuan}
+                </div>
+              </div>
+            </div>
+            <div class="p-4 pt-0">
+              <a href="${m.tautan_url}" target="_blank" rel="noopener noreferrer"
+                class="w-full py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Tonton Video Materi</span>
+              </a>
+            </div>
+          </div>
+        `,
+                )
+                .join("")
+        }
+      </div>
+
+      <!-- Panduan Membaca Skor RIASEC & Kompetensi (Dari PPT) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Cara Membaca Skor RIASEC</h3>
+            <a href="https://bit.ly/Panduan-Mengenal-RIASEC-2026" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-brand-600 hover:underline">Panduan PDF ↗</a>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-3 text-[11px]">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">Tinggi: 5–7</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-semibold">Sedang: 3–4</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold">Rendah: 0–2</span>
+          </div>
+          <ul class="space-y-2 text-xs text-slate-600">
+            <li><strong class="text-slate-800">R - Realistic (Things):</strong> Praktis, bekerja dengan alat, mesin, atau luar ruangan.</li>
+            <li><strong class="text-slate-800">I - Investigative (Ideas):</strong> Analitis, riset ilmiah, pemecahan masalah abstrak.</li>
+            <li><strong class="text-slate-800">A - Artistic (Creativity):</strong> Inovatif, ekspresi diri, situasi tidak terstruktur.</li>
+            <li><strong class="text-slate-800">S - Social (People):</strong> Membantu, melatih, komunikasi &amp; kerja sama tim.</li>
+            <li><strong class="text-slate-800">E - Enterprising (Tasks):</strong> Kepemimpinan, persuasi, inisiatif organisasi.</li>
+            <li><strong class="text-slate-800">C - Conventional (Order):</strong> Teratur, pengolahan data, administrasi &amp; detail.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900">Cara Membaca Skor Kompetensi</h3>
+            <a href="https://bit.ly/Asesmen-Awal-UAD-2026" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-brand-600 hover:underline">Link Asesmen ↗</a>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-3 text-[11px]">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold">Tinggi: 25–36</span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-semibold">Sedang: 13–24</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-semibold">Rendah: 0–12</span>
+          </div>
+          <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+            Ambil <strong>3 Kompetensi Terendah</strong> Anda dari sertifikat hasil asesmen awal untuk diisi ke dalam <strong>Lembar Kerja 4.3 (Self Report)</strong>:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium text-slate-800">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">1. Komunikasi</div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">2. Kepemimpinan</div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">3. Profesionalisme</div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">4. Kerja Tim / Kolaborasi</div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 sm:col-span-2">5. Teknologi / Analitis</div>
+          </div>
+        </div>
+      </div>
+    `;
+      }
+
+      // --- VIEW 3: PENUGASAN & RUBRIK ---
+      function renderPenugasanView(container) {
+        const items = state.materiTugas.filter(
+          (m) =>
+            !state.searchQuery ||
+            m.judul.toLowerCase().includes(state.searchQuery) ||
+            m.rubrik_ketentuan.toLowerCase().includes(state.searchQuery),
+        );
+
+        const badgeMap = {
+          materi: {
+            label: "Pra-TM • Resume Video",
+            cls: "bg-brand-50 text-brand-700",
+          },
+          tugas_pra: {
+            label: "Pra-Pelatihan",
+            cls: "bg-amber-50 text-amber-800",
+          },
+          tugas_pasca: {
+            label: "Pasca-Pelatihan (H+6)",
+            cls: "bg-emerald-50 text-emerald-700",
+          },
+        };
+
+        container.innerHTML = `
+      <div class="rounded-2xl bg-brand-50/70 border border-brand-100 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs text-slate-700 leading-relaxed">
+          <strong>Catatan Pengumpulan:</strong> Selama sesi pelatihan luring berlangsung <strong>TIDAK ADA TUGAS</strong>. Seluruh berkas diunggah ke Google Classroom sesuai kelas masing-masing.
+        </div>
+        <button type="button" onclick="openNotificationConsentModal()" class="px-3.5 py-2 rounded-xl bg-white border border-brand-200 text-brand-700 text-xs font-semibold shrink-0 hover:bg-brand-50 transition">
+          Ingatkan Deadline
+        </button>
+      </div>
+
+      <div class="space-y-3.5">
+        ${
+          items.length === 0
+            ? `
+          <div class="rounded-2xl bg-white border border-slate-200 p-8 text-center text-xs text-slate-500">Belum ada data penugasan.</div>
+        `
+            : items
+                .map((item) => {
+                  const done = state.completedTaskIds.has(item.id);
+                  const b = badgeMap[item.kategori] || badgeMap.tugas_pasca;
+                  return `
+            <div class="rounded-2xl bg-white border ${done ? "border-emerald-200 bg-emerald-50/20" : "border-slate-200/90"} p-5 shadow-subtle transition">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="flex items-start gap-3.5">
+                  <button type="button" onclick="toggleTaskChecklist('${item.id}')"
+                    class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 transition ${
+                      done
+                        ? "bg-emerald-500 border-emerald-500 text-white"
+                        : "border-slate-300 bg-white hover:border-brand-500"
+                    }">
+                    ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ""}
+                  </button>
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${b.cls}">${b.label}</span>
+                      <span class="text-[11px] text-slate-400">• ${item.deadline_label}</span>
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-900 mt-1.5 ${done ? "line-through text-slate-500" : ""}">${item.judul}</h4>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.deskripsi}</p>
+                    <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/60 text-xs text-slate-700">
+                      <span class="font-semibold text-slate-900">Rubrik &amp; Syarat Nilai Tinggi:</span> ${item.rubrik_ketentuan}
+                    </div>
+                  </div>
+                </div>
+                ${
+                  item.tautan_url
+                    ? `
+                  <a href="${item.tautan_url}" target="_blank" rel="noopener noreferrer"
+                    class="px-3.5 py-2 rounded-xl border border-slate-200 hover:border-brand-500 hover:text-brand-600 text-xs font-medium text-slate-700 transition shrink-0 self-start flex items-center gap-1.5">
+                    <span>Panduan / Contoh</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  </a>
+                `
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+                })
+                .join("")
+        }
+      </div>
+
+      <!-- Ringkasan Rubrik Lembar Kerja dari PPT -->
+      <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Ringkasan Standar Penilaian Lembar Kerja (LK)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="font-bold text-slate-900">LK 3.2 Refleksi Adab</div>
+            <p class="text-slate-600 mt-1">Skor 81–100 jika masing-masing indikator (Umat Beragama, Anak, Mahasiswa) berisi 5 jawaban lengkap.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="font-bold text-slate-900">LK 4.3 Self Report</div>
+            <p class="text-slate-600 mt-1">Skor 81–100 jika tabel 3 kompetensi terendah &amp; 3 aspek RIASEC tertinggi terisi lengkap beserta rencana kegiatannya.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="font-bold text-slate-900">LK 4.4 Rencana Petualanganku</div>
+            <p class="text-slate-600 mt-1">Skor 91–100 jika target IPK &gt; 3,00 dan mengisi di atas 3 jenis kegiatan pengembangan per semester.</p>
+          </div>
+        </div>
+      </div>
+    `;
+      }
+
+      window.toggleTaskChecklist = async function (materiTugasId) {
+        const isCurrentlyDone = state.completedTaskIds.has(materiTugasId);
+        const nextStatus = !isCurrentlyDone;
+
+        if (nextStatus) state.completedTaskIds.add(materiTugasId);
+        else state.completedTaskIds.delete(materiTugasId);
+
+        renderActiveTab();
+
+        if (!IS_PREVIEW && state.currentUser?.role === "user") {
+          try {
+            const { error } = await supabase
+              .from("progres_tugas_peserta")
+              .upsert(
+                {
+                  peserta_id: state.currentUser.id,
+                  materi_tugas_id: materiTugasId,
+                  status_selesai: nextStatus,
+                  updated_at: new Date().toISOString(),
+                },
+                { onConflict: "peserta_id,materi_tugas_id" },
+              );
+
+            if (error) throw error;
+          } catch (err) {
+            showToast("Gagal Menyimpan Progres", err.message, "error");
+          }
+        }
+      };
+
+      // --- VIEW 4: JADWAL & TATA TERTIB ---
+      function renderJadwalView(container) {
+        container.innerHTML = `
+      <!-- Rundown Pelatihan -->
+      <div class="rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-subtle">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Jadwal Kegiatan Pelatihan Luring (07.00 – 11.40 WIB)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Sesi 1: Sabtu, 5 Desember 2026 • Sesi 2: Sabtu, 12 Desember 2026</p>
+          </div>
+          <span class="text-[11px] font-semibold px-3 py-1 rounded-full bg-brand-50 text-brand-700 self-start">46 Kelas / Sesi</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 border-b border-slate-200/80">
+                <th class="py-3 px-4 font-semibold">Waktu (WIB)</th>
+                <th class="py-3 px-4 font-semibold">Agenda Kegiatan</th>
+                <th class="py-3 px-4 font-semibold">PIC</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${KURIKULUM_PPT.rundown
+                .map(
+                  (r) => `
+                <tr class="hover:bg-slate-50/70">
+                  <td class="py-3 px-4 font-semibold text-brand-600 whitespace-nowrap">${r.waktu}</td>
+                  <td class="py-3 px-4 text-slate-800">${r.kegiatan}</td>
+                  <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${r.pic}</td>
+                </tr>
+              `,
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tata Tertib & Syarat Kelulusan -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-4 h-4 text-amber-500"></i>
+            <span>Tata Tertib Wajib Peserta</span>
+          </h3>
+          <ul class="space-y-2.5 text-xs text-slate-700">
+            ${KURIKULUM_PPT.tataTertib
+              .map(
+                (t) => `
+              <li class="flex items-start gap-2.5">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500 shrink-0 mt-0.5"></i>
+                <span class="leading-relaxed">${t}</span>
+              </li>
+            `,
+              )
+              .join("")}
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <i data-lucide="graduation-cap" class="w-4 h-4 text-brand-600"></i>
+            <span>Urgensi Akademik di UAD</span>
+          </h3>
+          <ul class="space-y-2.5 text-xs text-slate-700 mb-4">
+            ${KURIKULUM_PPT.syaratAkademik
+              .map(
+                (s) => `
+              <li class="flex items-start gap-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-uad-navy mt-1.5 shrink-0"></span>
+                <span>${s}</span>
+              </li>
+            `,
+              )
+              .join("")}
+          </ul>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 leading-relaxed">
+            <strong>Ketentuan Presensi Portal:</strong> Mahasiswa wajib menuliskan refleksi materi minimal <strong>20 kata</strong> pada Presensi 1 (TM) dan Presensi 2 (Pelatihan) di <em>portal.uad.ac.id</em>.
+          </div>
+        </div>
+      </div>
+    `;
+      }
+
+      // --- VIEW 5: INFO & LAYANAN UAD ---
+      function renderLayananView(container) {
+        container.innerHTML = `
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        ${KURIKULUM_PPT.layananKampus
+          .map(
+            (l) => `
+          <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle flex flex-col justify-between">
+            <div>
+              <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Safety Briefing UAD</span>
+              <h4 class="text-sm font-bold text-slate-900 mt-2.5">${l.nama}</h4>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${l.jadwal}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-brand-600">
+              ${l.kontak}
+            </div>
+          </div>
+        `,
+          )
+          .join("")}
+      </div>
+
+      <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">Tautan Resmi Kuesioner &amp; Pengumpulan</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <a href="https://bit.ly/Kesejahteraan-Kebutuhan-Mahasiswa-UAD2026" target="_blank" rel="noopener noreferrer"
+            class="p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 flex items-center justify-between transition">
+            <span class="font-medium text-slate-800">Kuesioner Kesejahteraan Mahasiswa UAD 2026</span>
+            <i data-lucide="external-link" class="w-4 h-4 text-brand-600"></i>
+          </a>
+          <a href="https://bit.ly/Asesmen-Awal-UAD-2026" target="_blank" rel="noopener noreferrer"
+            class="p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 flex items-center justify-between transition">
+            <span class="font-medium text-slate-800">Form Asesmen Awal Soft Skills UAD 2026</span>
+            <i data-lucide="external-link" class="w-4 h-4 text-brand-600"></i>
+          </a>
+          <a href="https://bit.ly/Laporan-DMM-SS1-Tahun-2026" target="_blank" rel="noopener noreferrer"
+            class="p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 flex items-center justify-between transition">
+            <span class="font-medium text-slate-800">Pengumpulan Laporan Dahlan Muda Mengabdi</span>
+            <i data-lucide="external-link" class="w-4 h-4 text-brand-600"></i>
+          </a>
+          <a href="https://classroom.google.com/c/ODkwNzQ4NTM0OTUy?cjc=rnqf5cmr" target="_blank" rel="noopener noreferrer"
+            class="p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 flex items-center justify-between transition">
+            <span class="font-medium text-slate-800">Google Classroom Kelas (Kode: rnqf5cmr)</span>
+            <i data-lucide="external-link" class="w-4 h-4 text-brand-600"></i>
+          </a>
+        </div>
+      </div>
+    `;
+      }
+
+      // --- VIEW 6: KELOLA DATA (KHUSUS ADMIN / CO-TRAINER) ---
+      function renderAdminView(container) {
+        if (state.currentUser?.role !== "admin") return;
+
+        container.innerHTML = `
+      <!-- Pengaturan Identitas & Logo Portal -->
+      <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden p-1.5 shrink-0">
+              ${
+                state.appLogoUrl
+                  ? `<img src="${state.appLogoUrl}" alt="Logo" class="w-full h-full object-contain rounded-xl" />`
+                  : `<i data-lucide="graduation-cap" class="w-6 h-6 text-brand-600"></i>`
+              }
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Logo Identitas Portal</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Ubah logo yang tampil di halaman Login dan Sidebar (PNG, JPG, SVG, atau WebP).</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Unggah Gambar Logo</span>
+              <input type="file" accept="image/*" onchange="handleUploadLogoFile(event)" class="hidden" />
+            </label>
+            ${
+              state.appLogoUrl
+                ? `
+              <button type="button" onclick="handleResetLogo()" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-medium transition">
+                Reset Default
+              </button>
+            `
+                : ""
+            }
+          </div>
+        </div>
+        <form onsubmit="handleSaveLogoUrl(event)" class="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row gap-2.5">
+          <input type="url" id="adm-logo-url-input" value="${state.appLogoUrl || ""}" placeholder="Atau tempel tautan URL gambar logo (https://...)"
+            class="flex-1 px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shrink-0">
+            Simpan URL Logo
+          </button>
+        </form>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Form Tambah Pengumuman -->
+        <form onsubmit="handleCreatePengumuman(event)" class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle space-y-3.5">
+          <h3 class="text-sm font-bold text-slate-900">Publikasikan Pengumuman Kelas</h3>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Judul Pengumuman</label>
+            <input type="text" id="adm-pg-judul" required placeholder="Misal: Pembagian Ruang Kelas 73 & 23"
+              class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Isi Arahan</label>
+            <textarea id="adm-pg-isi" rows="3" required placeholder="Tulis detail instruksi untuk mahasiswa..."
+              class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Waktu / Label</label>
+              <input type="text" id="adm-pg-waktu" placeholder="5 Des 2026"
+                class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500" />
+            </div>
+            <div class="flex items-end pb-2">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <input type="checkbox" id="adm-pg-important" checked class="rounded text-brand-600" />
+                <span>Tandai Penting</span>
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition">
+            Simpan Pengumuman
+          </button>
+        </form>
+
+        <!-- Form Tambah Materi / Penugasan -->
+        <form onsubmit="handleCreateMateriTugas(event)" class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle space-y-3.5">
+          <h3 class="text-sm font-bold text-slate-900">Tambah Materi atau Penugasan</h3>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Kategori</label>
+              <select id="adm-mt-kategori" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white">
+                <option value="materi">Materi &amp; Video</option>
+                <option value="tugas_pra">Tugas Pra-Pelatihan</option>
+                <option value="tugas_pasca">Tugas Pasca-Pelatihan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Label Tenggat</label>
+              <input type="text" id="adm-mt-deadline" required placeholder="H+6 Pelatihan"
+                class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Judul</label>
+            <input type="text" id="adm-mt-judul" required placeholder="Judul modul atau lembar kerja"
+              class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Deskripsi &amp; Rubrik Penilaian</label>
+            <textarea id="adm-mt-deskripsi" rows="2" required placeholder="Ketentuan pengerjaan & standar nilai..."
+              class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Tautan URL (Opsional)</label>
+            <input type="url" id="adm-mt-url" placeholder="https://..."
+              class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl" />
+          </div>
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-uad-navy hover:bg-slate-800 text-white text-xs font-semibold transition">
+            Tambahkan ke Kurikulum
+          </button>
+        </form>
+      </div>
+
+      <!-- Tabel Daftar Peserta & Status Persetujuan Notifikasi -->
+      <div class="rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-subtle">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Daftar Peserta &amp; Persetujuan Notifikasi</h3>
+            <p class="text-xs text-slate-500">Tambah satuan atau impor otomatis dari file PDF presensi / daftar kelas.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start">
+            <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-uad-navy hover:bg-slate-800 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+              <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
+              <span>Impor dari PDF</span>
+              <input type="file" id="pdf-peserta-input" accept="application/pdf" onchange="handleImportPesertaPdf(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="toggleAddPesertaRow()" class="px-3.5 py-2 rounded-xl bg-brand-50 text-brand-700 text-xs font-semibold hover:bg-brand-100 transition">
+              + Tambah Manual
+            </button>
+          </div>
+        </div>
+
+        <!-- Area Pratinjau Hasil Ekstraksi PDF -->
+        <div id="pdf-preview-panel" class="${state.parsedPdfCandidates.length > 0 ? "" : "hidden"} p-4 bg-brand-50/50 border-b border-brand-100 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-bold text-slate-900">Pratinjau Hasil Ekstraksi PDF (${state.parsedPdfCandidates.length} Peserta Ditemukan)</h4>
+              <p class="text-[11px] text-slate-600">Periksa NIM dan Nama sebelum menyimpan massal ke database. Password awal otomatis disamakan dengan NIM (dapat diubah).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="clearPdfCandidates()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 text-xs font-medium">Batal</button>
+              <button type="button" onclick="saveParsedPdfPeserta()" class="px-3.5 py-1.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold">
+                Simpan Semua (${state.parsedPdfCandidates.length})
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-700 mb-1">Kelas Default untuk Hasil Impor</label>
+              <input type="text" id="pdf-default-kelas" value="Kelas 73" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-700 mb-1">Sesi Pelatihan Default</label>
+              <select id="pdf-default-sesi" class="w-full px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg">
+                <option value="Sesi 1 (5 Des 2026)">Sesi 1 (5 Des 2026)</option>
+                <option value="Sesi 2 (12 Des 2026)">Sesi 2 (12 Des 2026)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="max-h-56 overflow-y-auto custom-scroll rounded-xl border border-slate-200 bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                  <th class="py-2 px-3 font-semibold">NIM</th>
+                  <th class="py-2 px-3 font-semibold">Nama Mahasiswa</th>
+                  <th class="py-2 px-3 font-semibold">Password Awal</th>
+                  <th class="py-2 px-3 text-right">Hapus</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${state.parsedPdfCandidates
+                  .map(
+                    (cand, idx) => `
+                  <tr>
+                    <td class="py-1.5 px-3">
+                      <input type="text" value="${cand.nim}" onchange="updatePdfCandidate(${idx}, 'nim', this.value)" class="w-28 px-2 py-1 text-xs border border-slate-200 rounded-md" />
+                    </td>
+                    <td class="py-1.5 px-3">
+                      <input type="text" value="${cand.nama_lengkap}" onchange="updatePdfCandidate(${idx}, 'nama_lengkap', this.value)" class="w-full px-2 py-1 text-xs border border-slate-200 rounded-md" />
+                    </td>
+                    <td class="py-1.5 px-3">
+                      <input type="text" value="${cand.password}" onchange="updatePdfCandidate(${idx}, 'password', this.value)" class="w-28 px-2 py-1 text-xs border border-slate-200 rounded-md" />
+                    </td>
+                    <td class="py-1.5 px-3 text-right">
+                      <button type="button" onclick="removePdfCandidate(${idx})" class="text-red-500 hover:text-red-700 text-[11px] font-medium">Hapus</button>
+                    </td>
+                  </tr>
+                `,
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Form Cepat Tambah Akun Peserta -->
+        <form id="form-add-peserta" onsubmit="handleCreatePeserta(event)" class="hidden p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <input type="text" id="new-peserta-nim" required placeholder="NIM" class="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl" />
+          <input type="text" id="new-peserta-nama" required placeholder="Nama Lengkap" class="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl" />
+          <input type="text" id="new-peserta-kelas" required placeholder="Kelas (misal: Kelas 73)" class="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl" />
+          <input type="text" id="new-peserta-pass" required placeholder="Password Login" class="px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl" />
+          <button type="submit" class="px-3 py-2 rounded-xl bg-brand-500 text-white text-xs font-semibold">Simpan</button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 border-b border-slate-200/80">
+                <th class="py-3 px-4 font-semibold">NIM</th>
+                <th class="py-3 px-4 font-semibold">Nama Mahasiswa</th>
+                <th class="py-3 px-4 font-semibold">Kelas</th>
+                <th class="py-3 px-4 font-semibold">Izin Notifikasi</th>
+                <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${
+                state.pesertaList.length === 0
+                  ? `
+                <tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data peserta.</td></tr>
+              `
+                  : state.pesertaList
+                      .map(
+                        (p) => `
+                <tr>
+                  <td class="py-3 px-4 font-semibold text-slate-800">${p.nim}</td>
+                  <td class="py-3 px-4 text-slate-700">${p.nama_lengkap}</td>
+                  <td class="py-3 px-4 text-slate-600">${p.kelas}</td>
+                  <td class="py-3 px-4">
+                    ${
+                      p.notif_consent
+                        ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Disetujui</span>'
+                        : '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Belum Aktif</span>'
+                    }
+                  </td>
+                  <td class="py-3 px-4 text-right">
+                    <button type="button" onclick="handleDeletePeserta('${p.id}')" class="text-red-500 hover:text-red-700 text-xs font-medium">Hapus</button>
+                  </td>
+                </tr>
+              `,
+                      )
+                      .join("")
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+      }
+
+      // --- CRUD HANDLERS UNTUK ADMIN ---
+      async function persistLogoValue(newLogoUrl) {
+        state.appLogoUrl = newLogoUrl;
+        if (IS_PREVIEW) {
+          if (newLogoUrl)
+            localStorage.setItem("uad_ss_preview_logo", newLogoUrl);
+          else localStorage.removeItem("uad_ss_preview_logo");
+        } else {
+          const { error } = await supabase
+            .from("pengaturan_portal")
+            .upsert(
+              {
+                kunci: "logo_url",
+                nilai: newLogoUrl,
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: "kunci" },
+            );
+          if (error) throw error;
+        }
+        applyBrandLogoUI();
+        renderActiveTab();
+      }
+
+      window.handleUploadLogoFile = function (e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = async function () {
+            // Kompresi gambar ke ukuran maksimal 256px agar ringan disimpan & cepat dimuat
+            const canvas = document.createElement("canvas");
+            const maxDim = 256;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = canvas.toDataURL("image/png", 0.9);
+
+            try {
+              await persistLogoValue(compressedDataUrl);
+              showToast(
+                "Logo Diperbarui",
+                "Logo portal berhasil diubah dan diterapkan.",
+                "success",
+              );
+            } catch (err) {
+              showToast("Gagal Menyimpan Logo", err.message, "error");
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+
+      window.handleSaveLogoUrl = async function (e) {
+        e.preventDefault();
+        const urlVal = document
+          .getElementById("adm-logo-url-input")
+          .value.trim();
+        try {
+          await persistLogoValue(urlVal);
+          showToast(
+            "Logo Diperbarui",
+            "Tautan logo portal berhasil disimpan.",
+            "success",
+          );
+        } catch (err) {
+          showToast("Gagal Menyimpan Logo", err.message, "error");
+        }
+      };
+
+      window.handleResetLogo = async function () {
+        try {
+          await persistLogoValue("");
+          showToast(
+            "Logo Direset",
+            "Logo dikembalikan ke ikon standar portal.",
+            "info",
+          );
+        } catch (err) {
+          showToast("Gagal Reset Logo", err.message, "error");
+        }
+      };
+
+      // Ekstraksi Data Peserta dari File PDF menggunakan PDF.js
+      window.handleImportPesertaPdf = async function (e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (!window.pdfjsLib) {
+          showToast(
+            "Library PDF Belum Siap",
+            "Silakan muat ulang halaman dan coba kembali.",
+            "error",
+          );
+          return;
+        }
+
+        showToast(
+          "Memproses File PDF",
+          "Sedang membaca daftar NIM dan nama mahasiswa...",
+          "info",
+        );
+
+        try {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdfDoc = await window.pdfjsLib.getDocument({
+            data: arrayBuffer,
+          }).promise;
+          let fullLines = [];
+
+          for (let pageNum = 1; pageNum <= pdfDoc.numPages; pageNum++) {
+            const page = await pdfDoc.getPage(pageNum);
+            const textContent = await page.getTextContent();
+
+            // Kelompokkan item teks berdasarkan koordinat Y (baris tabel)
+            const rowsMap = new Map();
+            textContent.items.forEach((item) => {
+              const str = item.str.trim();
+              if (!str) return;
+              const yKey = Math.round(item.transform[5] / 6) * 6;
+              if (!rowsMap.has(yKey)) rowsMap.set(yKey, []);
+              rowsMap.get(yKey).push({ x: item.transform[4], text: str });
+            });
+
+            // Urutkan dari atas ke bawah, lalu kiri ke kanan
+            const sortedY = Array.from(rowsMap.keys()).sort((a, b) => b - a);
+            sortedY.forEach((y) => {
+              const lineItems = rowsMap.get(y).sort((a, b) => a.x - b.x);
+              fullLines.push(lineItems.map((i) => i.text).join(" "));
+            });
+          }
+
+          // Deteksi pola NIM (8-12 digit angka) dan Nama Mahasiswa di baris yang sama
+          const extracted = [];
+          const seenNims = new Set();
+          const nimRegex = /\b(\d{8,12})\b/;
+
+          fullLines.forEach((line) => {
+            const match = line.match(nimRegex);
+            if (!match) return;
+            const nim = match[1];
+            if (seenNims.has(nim)) return;
+
+            // Ambil teks setelah NIM atau sebelum NIM sebagai kandidat nama
+            const parts = line.split(nim);
+            let rawName = (parts[1] || parts[0] || "").trim();
+            // Bersihkan nomor urut di awal atau simbol tabel
+            rawName = rawName
+              .replace(/^[\d\.\-\|\:\)\(\s]+/, "")
+              .replace(/[\|\:\t]+/g, " ")
+              .trim();
+            // Ambil maksimal 4-5 kata huruf alfabet sebagai nama lengkap
+            const cleanWords = rawName
+              .split(/\s+/)
+              .filter((w) => /^[A-Za-zÀ-ÿ\'\.\-]+$/.test(w));
+            const namaLengkap = cleanWords.slice(0, 5).join(" ");
+
+            if (namaLengkap.length >= 3) {
+              seenNims.add(nim);
+              extracted.push({
+                nim,
+                nama_lengkap: namaLengkap,
+                password: nim,
+              });
+            }
+          });
+
+          e.target.value = "";
+
+          if (extracted.length === 0) {
+            showToast(
+              "Data Tidak Terdeteksi",
+              "Tidak ditemukan pasangan NIM (8–12 digit) dan Nama di dalam PDF tersebut.",
+              "error",
+            );
+            return;
+          }
+
+          state.parsedPdfCandidates = extracted;
+          renderActiveTab();
+          showToast(
+            "Ekstraksi Berhasil",
+            `Ditemukan ${extracted.length} data mahasiswa dari file PDF.`,
+            "success",
+          );
+        } catch (err) {
+          showToast("Gagal Membaca PDF", err.message, "error");
+        }
+      };
+
+      window.updatePdfCandidate = function (index, field, value) {
+        if (state.parsedPdfCandidates[index]) {
+          state.parsedPdfCandidates[index][field] = value.trim();
+        }
+      };
+
+      window.removePdfCandidate = function (index) {
+        state.parsedPdfCandidates.splice(index, 1);
+        renderActiveTab();
+      };
+
+      window.clearPdfCandidates = function () {
+        state.parsedPdfCandidates = [];
+        renderActiveTab();
+      };
+
+      window.saveParsedPdfPeserta = async function () {
+        if (state.parsedPdfCandidates.length === 0) return;
+
+        const defaultKelas =
+          document.getElementById("pdf-default-kelas")?.value.trim() ||
+          "Kelas 73";
+        const defaultSesi =
+          document.getElementById("pdf-default-sesi")?.value ||
+          "Sesi 1 (5 Des 2026)";
+
+        const existingNims = new Set(state.pesertaList.map((p) => p.nim));
+        const recordsToInsert = state.parsedPdfCandidates
+          .filter((c) => c.nim && c.nama_lengkap && !existingNims.has(c.nim))
+          .map((c) => ({
+            nim: c.nim,
+            nama_lengkap: c.nama_lengkap,
+            prodi: "Universitas Ahmad Dahlan",
+            kelas: defaultKelas,
+            sesi_pilihan: defaultSesi,
+            password: c.password || c.nim,
+            notif_consent: false,
+          }));
+
+        if (recordsToInsert.length === 0) {
+          showToast(
+            "Tidak Ada Data Baru",
+            "Seluruh NIM dari PDF sudah terdaftar di sistem.",
+            "info",
+          );
+          state.parsedPdfCandidates = [];
+          renderActiveTab();
+          return;
+        }
+
+        try {
+          if (IS_PREVIEW) {
+            recordsToInsert.forEach((rec, i) => {
+              state.pesertaList.unshift({
+                id: `u-pdf-${Date.now()}-${i}`,
+                ...rec,
+              });
+            });
+          } else {
+            const { data, error } = await supabase
+              .from("peserta_softskills")
+              .insert(recordsToInsert)
+              .select();
+            if (error) throw error;
+            if (data) state.pesertaList = [...data, ...state.pesertaList];
+          }
+
+          state.parsedPdfCandidates = [];
+          renderActiveTab();
+          showToast(
+            "Impor PDF Selesai",
+            `${recordsToInsert.length} peserta baru berhasil ditambahkan ke database.`,
+            "success",
+          );
+        } catch (err) {
+          showToast("Gagal Impor Massal", err.message, "error");
+        }
+      };
+
+      window.toggleAddPesertaRow = function () {
+        document.getElementById("form-add-peserta").classList.toggle("hidden");
+      };
+
+      window.handleCreatePengumuman = async function (e) {
+        e.preventDefault();
+        const payload = {
+          tipe: "pengumuman",
+          judul: document.getElementById("adm-pg-judul").value.trim(),
+          isi: document.getElementById("adm-pg-isi").value.trim(),
+          waktu_pelaksanaan:
+            document.getElementById("adm-pg-waktu").value.trim() ||
+            "Info Terbaru",
+          is_important: document.getElementById("adm-pg-important").checked,
+        };
+
+        try {
+          if (IS_PREVIEW) {
+            state.pengumuman.unshift({ id: "pg-" + Date.now(), ...payload });
+          } else {
+            const { data, error } = await supabase
+              .from("pengumuman_jadwal")
+              .insert([payload])
+              .select()
+              .single();
+            if (error) throw error;
+            state.pengumuman.unshift(data);
+          }
+          e.target.reset();
+          showToast(
+            "Berhasil Dipublikasikan",
+            "Pengumuman baru telah ditambahkan.",
+            "success",
+          );
+          renderActiveTab();
+        } catch (err) {
+          showToast("Gagal Menyimpan", err.message, "error");
+        }
+      };
+
+      window.handleCreateMateriTugas = async function (e) {
+        e.preventDefault();
+        const payload = {
+          kategori: document.getElementById("adm-mt-kategori").value,
+          judul: document.getElementById("adm-mt-judul").value.trim(),
+          deskripsi: document.getElementById("adm-mt-deskripsi").value.trim(),
+          rubrik_ketentuan: document
+            .getElementById("adm-mt-deskripsi")
+            .value.trim(),
+          tautan_url: document.getElementById("adm-mt-url").value.trim(),
+          deadline_label: document
+            .getElementById("adm-mt-deadline")
+            .value.trim(),
+          deadline_iso: new Date(
+            Date.now() + 2 * 24 * 60 * 60 * 1000,
+          ).toISOString(),
+        };
+
+        try {
+          if (IS_PREVIEW) {
+            state.materiTugas.push({ id: "mt-" + Date.now(), ...payload });
+          } else {
+            const { data, error } = await supabase
+              .from("materi_tugas")
+              .insert([payload])
+              .select()
+              .single();
+            if (error) throw error;
+            state.materiTugas.push(data);
+          }
+          e.target.reset();
+          showToast(
+            "Berhasil Ditambahkan",
+            "Item kurikulum/tugas baru telah tersimpan.",
+            "success",
+          );
+          renderActiveTab();
+        } catch (err) {
+          showToast("Gagal Menyimpan", err.message, "error");
+        }
+      };
+
+      window.handleCreatePeserta = async function (e) {
+        e.preventDefault();
+        const payload = {
+          nim: document.getElementById("new-peserta-nim").value.trim(),
+          nama_lengkap: document
+            .getElementById("new-peserta-nama")
+            .value.trim(),
+          prodi: "Universitas Ahmad Dahlan",
+          kelas: document.getElementById("new-peserta-kelas").value.trim(),
+          sesi_pilihan: "Sesi 1 (5 Des 2026)",
+          password: document.getElementById("new-peserta-pass").value.trim(),
+          notif_consent: false,
+        };
+
+        try {
+          if (IS_PREVIEW) {
+            state.pesertaList.unshift({ id: "u-" + Date.now(), ...payload });
+          } else {
+            const { data, error } = await supabase
+              .from("peserta_softskills")
+              .insert([payload])
+              .select()
+              .single();
+            if (error) throw error;
+            state.pesertaList.unshift(data);
+          }
+          e.target.reset();
+          showToast(
+            "Akun Peserta Dibuat",
+            `NIM ${payload.nim} kini dapat masuk ke portal.`,
+            "success",
+          );
+          renderActiveTab();
+        } catch (err) {
+          showToast("Gagal Menambah Peserta", err.message, "error");
+        }
+      };
+
+      window.handleDeletePeserta = async function (id) {
+        const ok = await showConfirmDialog(
+          "Hapus Akun Peserta",
+          "Data peserta ini akan dihapus dari daftar akses portal.",
+        );
+        if (!ok) return;
+
+        try {
+          if (!IS_PREVIEW) {
+            const { error } = await supabase
+              .from("peserta_softskills")
+              .delete()
+              .eq("id", id);
+            if (error) throw error;
+          }
+          state.pesertaList = state.pesertaList.filter((p) => p.id !== id);
+          showToast("Dihapus", "Akun peserta telah dihapus.", "info");
+          renderActiveTab();
+        } catch (err) {
+          showToast("Gagal Menghapus", err.message, "error");
+        }
+      };
+
+      // =========================================================================
+      // 10. INISIALISASI AWAL SAAT HALAMAN DIMUAT
+      // =========================================================================
+      (async function bootstrapApp() {
+        await loadBrandLogoConfig();
+
+        if (IS_PREVIEW) {
+          document.getElementById("preview-banner").classList.remove("hidden");
+          document
+            .getElementById("preview-quick-login")
+            .classList.remove("hidden");
+          initPreviewDummyData();
+        } else {
+          // Cek sesi aktif di Mode Produksi (Admin via Supabase Auth atau Peserta via LocalStorage)
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+          if (session?.user) {
+            await enterWorkspace({
+              id: session.user.id,
+              role: "admin",
+              nama: session.user.email.split("@")[0],
+              nim: session.user.email,
+              kelas: "Pengelola Kelas",
+              sesi: "Sesi 1 & 2",
+              notif_consent: true,
+            });
+            return;
+          }
+
+          const savedUser = localStorage.getItem("uad_ss_user_session");
+          if (savedUser) {
+            try {
+              const parsed = JSON.parse(savedUser);
+              await enterWorkspace({
+                id: parsed.id,
+                role: "user",
+                nama: parsed.nama_lengkap,
+                nim: parsed.nim,
+                kelas: parsed.kelas,
+                sesi: parsed.sesi_pilihan,
+                notif_consent: Boolean(parsed.notif_consent),
+              });
+              return;
+            } catch (_) {
+              localStorage.removeItem("uad_ss_user_session");
+            }
+          }
+        }
+
+        lucide.createIcons();
+      })();
+    </script>
+  </body>
+</html>
