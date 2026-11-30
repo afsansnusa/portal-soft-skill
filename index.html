@@ -149,6 +149,10 @@
           padding-bottom: 92px;
         }
       }
+
+      #task-detail-modal {
+        contain: layout paint;
+      }
     </style>
   </head>
   <body>
@@ -212,7 +216,7 @@
 
           <div
             id="task-detail-modal"
-            class="hidden fixed inset-0 z-[1000003] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+            class="hidden fixed inset-0 z-[1000003] bg-slate-900/50 flex items-center justify-center p-4"
             onclick="closeTaskDetailModal(event)"
           >
             <div
@@ -236,7 +240,7 @@
                   </div>
                   <button
                     type="button"
-                    onclick="closeTaskDetailModal()"
+                    onclick="closeTaskDetailModal(event, true)"
                     class="w-9 h-9 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 flex items-center justify-center shrink-0"
                     aria-label="Tutup detail penugasan"
                   >
@@ -2289,7 +2293,7 @@
                 <div class="relative h-44 sm:h-full bg-gradient-to-br from-brand-500 to-uad-navy overflow-hidden">
                   ${
                     imageUrl
-                      ? `<img src="${imageUrl}" alt="${item.judul}" class="w-full h-full object-cover" />`
+                      ? `<img src="${imageUrl}" alt="${item.judul}" loading="lazy" decoding="async" class="w-full h-full object-cover" />`
                       : `<div class="absolute inset-0 flex flex-col items-center justify-center text-white">
                         <i data-lucide="${item.kategori === "presensi" ? "calendar-check" : "clipboard-check"}" class="w-12 h-12 opacity-90"></i>
                         <span class="mt-2 text-xs font-semibold opacity-80">Penugasan ${taskNumber}</span>
@@ -3197,6 +3201,15 @@
         const item = state.materiTugas.find((materi) => materi.id === id);
         if (!item) return;
 
+        const modal = document.getElementById("task-detail-modal");
+        if (!modal) return;
+
+        // Tampilkan overlay di baris pertama agar klik tidak menunggu pemrosesan konten/gambar.
+        modal.style.display = "flex";
+        modal.setAttribute("aria-hidden", "false");
+        modal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+
         const badgeMap = {
           materi: ["Pra-TM • Resume Video", "bg-brand-50 text-brand-700"],
           tugas_pra: ["Pra-Pelatihan", "bg-amber-50 text-amber-800"],
@@ -3220,11 +3233,24 @@
 
         document.getElementById("task-detail-badge").innerHTML =
           `<span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${badge[1]}">${badge[0]}</span>`;
-        document.getElementById("task-detail-image").innerHTML = imageUrl
-          ? `<img src="${imageUrl}" alt="${item.judul}" class="w-full h-full object-cover" />`
-          : `<div class="w-full h-full bg-gradient-to-br from-brand-500 to-uad-navy flex flex-col items-center justify-center text-white">
-              <i data-lucide="clipboard-check" class="w-14 h-14 opacity-90"></i>
-            </div>`;
+        const detailImage = document.getElementById("task-detail-image");
+        detailImage.dataset.taskId = String(id);
+        detailImage.innerHTML = `<div class="w-full h-full bg-gradient-to-br from-brand-500 to-uad-navy flex items-center justify-center text-white">
+          <span class="text-3xl font-bold opacity-90">#</span>
+        </div>`;
+        if (imageUrl) {
+          const detailImageElement = new Image();
+          detailImageElement.alt = item.judul || "Gambar penugasan";
+          detailImageElement.decoding = "async";
+          detailImageElement.loading = "eager";
+          detailImageElement.className = "w-full h-full object-cover";
+          detailImageElement.onload = () => {
+            if (detailImage.dataset.taskId === String(id)) {
+              detailImage.replaceChildren(detailImageElement);
+            }
+          };
+          detailImageElement.src = imageUrl;
+        }
         document.getElementById("task-detail-title").textContent =
           item.judul || "Penugasan";
         document.getElementById("task-detail-deadline").textContent =
@@ -3251,13 +3277,19 @@
           link.classList.remove("flex");
         }
 
-        document.getElementById("task-detail-modal").classList.remove("hidden");
-        lucide.createIcons();
+        modal.style.display = "flex";
+        modal.setAttribute("aria-hidden", "false");
       };
 
-      window.closeTaskDetailModal = function (event) {
-        if (event && event.target !== event.currentTarget) return;
-        document.getElementById("task-detail-modal").classList.add("hidden");
+      window.closeTaskDetailModal = function (event, forceClose) {
+        if (event && !forceClose && event.target !== event.currentTarget)
+          return;
+        const modal = document.getElementById("task-detail-modal");
+        if (!modal) return;
+        modal.style.display = "none";
+        modal.classList.add("hidden");
+        modal.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
       };
 
       window.compressTaskImageFile = function (file) {
@@ -3590,7 +3622,7 @@
         if (event.key === "Escape") {
           const detailModal = document.getElementById("task-detail-modal");
           if (detailModal && !detailModal.classList.contains("hidden")) {
-            detailModal.classList.add("hidden");
+            closeTaskDetailModal(null, true);
           }
         }
       });
@@ -3649,4 +3681,4 @@
       })();
     </script>
   </body>
-</html>git
+</html>
