@@ -209,6 +209,105 @@
               </p>
             </div>
           </div>
+
+          <div
+            id="task-detail-modal"
+            class="hidden fixed inset-0 z-[1000003] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4"
+            onclick="closeTaskDetailModal(event)"
+          >
+            <div
+              class="bg-white rounded-3xl border border-slate-200 max-w-2xl w-full max-h-[88vh] overflow-hidden shadow-2xl"
+              onclick="event.stopPropagation()"
+            >
+              <div
+                id="task-detail-image"
+                class="h-44 sm:h-56 bg-slate-100 overflow-hidden"
+              ></div>
+              <div
+                class="p-5 sm:p-6 overflow-y-auto custom-scroll max-h-[calc(88vh-14rem)]"
+              >
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <div id="task-detail-badge" class="mb-2"></div>
+                    <h3
+                      id="task-detail-title"
+                      class="text-lg font-bold text-slate-900"
+                    ></h3>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="closeTaskDetailModal()"
+                    class="w-9 h-9 rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 flex items-center justify-center shrink-0"
+                    aria-label="Tutup detail penugasan"
+                  >
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div
+                    class="p-3.5 rounded-xl bg-brand-50/60 border border-brand-100"
+                  >
+                    <div
+                      class="text-[10px] font-bold uppercase tracking-wider text-brand-700"
+                    >
+                      Tenggat
+                    </div>
+                    <p
+                      id="task-detail-deadline"
+                      class="text-xs text-slate-700 mt-1 leading-relaxed"
+                    ></p>
+                  </div>
+                  <div
+                    class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"
+                  >
+                    <div
+                      class="text-[10px] font-bold uppercase tracking-wider text-slate-700"
+                    >
+                      Sumber Pengumpulan
+                    </div>
+                    <p
+                      id="task-detail-source"
+                      class="text-xs text-slate-700 mt-1 leading-relaxed"
+                    >
+                      Lihat tautan pada detail ini.
+                    </p>
+                  </div>
+                </div>
+                <div
+                  class="mt-4 p-4 rounded-xl bg-brand-50/50 border border-brand-100"
+                >
+                  <div class="text-xs font-bold text-slate-900">
+                    Deskripsi Tugas
+                  </div>
+                  <p
+                    id="task-detail-description"
+                    class="text-xs text-slate-700 mt-2 leading-relaxed"
+                  ></p>
+                </div>
+                <div
+                  class="mt-3 p-4 rounded-xl bg-slate-50 border border-slate-200"
+                >
+                  <div class="text-xs font-bold text-slate-900">
+                    Rubrik &amp; Ketentuan Penilaian
+                  </div>
+                  <ol
+                    id="task-detail-rubric"
+                    class="mt-2 space-y-2 text-xs text-slate-700"
+                  ></ol>
+                </div>
+                <a
+                  id="task-detail-link"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-4 w-full py-3 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition hidden items-center justify-center gap-2"
+                >
+                  <span>Buka Panduan / Pengumpulan</span>
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+              </div>
+            </div>
+          </div>
           <div class="mt-6 flex items-center justify-end gap-2.5">
             <button
               id="confirm-cancel-btn"
@@ -674,14 +773,14 @@
               <span>Google Classroom</span>
             </div>
             <h4 class="text-sm font-semibold leading-snug">
-              Kode Kelas: rnqf5cmr
+              Classroom Soft Skills Tahap 1
             </h4>
             <p class="text-[11px] text-slate-300 mt-1 leading-relaxed">
               Wajib bergabung untuk unggah Sertifikat Asesmen Awal, Resume
               Folio, &amp; LK Pasca Pelatihan.
             </p>
             <a
-              href="https://classroom.google.com/c/ODkwNzQ4NTM0OTUy?cjc=rnqf5cmr"
+              href="https://classroom.google.com/"
               target="_blank"
               rel="noopener noreferrer"
               class="mt-3.5 w-full py-2 px-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5"
@@ -1137,6 +1236,7 @@
         reminderIntervalId: null,
         appLogoUrl: "",
         parsedPdfCandidates: [],
+        editingTaskId: null,
       };
 
       // Render Logo Kustom pada Halaman Login & Sidebar
@@ -2125,9 +2225,22 @@
         const items = state.materiTugas.filter(
           (m) =>
             !state.searchQuery ||
-            m.judul.toLowerCase().includes(state.searchQuery) ||
-            m.rubrik_ketentuan.toLowerCase().includes(state.searchQuery),
+            m.judul?.toLowerCase().includes(state.searchQuery) ||
+            m.rubrik_ketentuan?.toLowerCase().includes(state.searchQuery),
         );
+
+        const getRubrikPoints = (text) => {
+          if (!text) return [];
+          return text
+            .split(/\r?\n|\s*;\s*|\.\s+(?=[A-Z])/)
+            .map((point) =>
+              point
+                .trim()
+                .replace(/[.;]+$/, "")
+                .trim(),
+            )
+            .filter(Boolean);
+        };
 
         const badgeMap = {
           materi: {
@@ -2158,53 +2271,57 @@
         </button>
       </div>
 
-      <div class="space-y-3.5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         ${
           items.length === 0
             ? `
           <div class="rounded-2xl bg-white border border-slate-200 p-8 text-center text-xs text-slate-500">Belum ada data penugasan.</div>
         `
             : items
-                .map((item) => {
+                .map((item, index) => {
                   const done = state.completedTaskIds.has(item.id);
                   const b = badgeMap[item.kategori] || badgeMap.tugas_pasca;
+                  const taskNumber = String(index + 1).padStart(2, "0");
+                  const imageUrl = item.gambar_url || item.image_url || "";
                   return `
-            <div class="rounded-2xl bg-white border ${done ? "border-emerald-200 bg-emerald-50/20" : "border-slate-200/90"} p-5 shadow-subtle transition">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                <div class="flex items-start gap-3.5">
+            <article class="overflow-hidden rounded-2xl bg-white border ${done ? "border-emerald-200" : "border-slate-200/90"} shadow-subtle">
+              <div class="grid grid-cols-1 sm:grid-cols-[180px_1fr] min-h-[190px]">
+                <div class="relative h-44 sm:h-full bg-gradient-to-br from-brand-500 to-uad-navy overflow-hidden">
+                  ${
+                    imageUrl
+                      ? `<img src="${imageUrl}" alt="${item.judul}" class="w-full h-full object-cover" />`
+                      : `<div class="absolute inset-0 flex flex-col items-center justify-center text-white">
+                        <i data-lucide="${item.kategori === "presensi" ? "calendar-check" : "clipboard-check"}" class="w-12 h-12 opacity-90"></i>
+                        <span class="mt-2 text-xs font-semibold opacity-80">Penugasan ${taskNumber}</span>
+                      </div>`
+                  }
+                  <div class="absolute top-3 left-3 w-9 h-9 rounded-xl bg-white/95 text-brand-700 flex items-center justify-center text-xs font-bold shadow-sm">${taskNumber}</div>
                   <button type="button" onclick="toggleTaskChecklist('${item.id}')"
-                    class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 transition ${
+                    class="absolute top-3 right-3 w-8 h-8 rounded-lg border flex items-center justify-center transition ${
                       done
                         ? "bg-emerald-500 border-emerald-500 text-white"
-                        : "border-slate-300 bg-white hover:border-brand-500"
-                    }">
-                    ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ""}
+                        : "bg-white/95 border-white text-slate-400 hover:text-brand-600"
+                    }" aria-label="${done ? "Batalkan selesai" : "Tandai selesai"}">
+                    ${done ? '<i data-lucide="check" class="w-4 h-4"></i>' : '<i data-lucide="circle" class="w-4 h-4"></i>'}
                   </button>
+                </div>
+                <div class="p-4 sm:p-5 flex flex-col justify-between min-w-0">
                   <div>
                     <div class="flex flex-wrap items-center gap-2">
                       <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${b.cls}">${b.label}</span>
-                      <span class="text-[11px] text-slate-400">• ${item.deadline_label}</span>
+                      <span class="text-[11px] text-slate-400">${item.deadline_label}</span>
                     </div>
-                    <h4 class="text-sm font-bold text-slate-900 mt-1.5 ${done ? "line-through text-slate-500" : ""}">${item.judul}</h4>
-                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.deskripsi}</p>
-                    <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/60 text-xs text-slate-700">
-                      <span class="font-semibold text-slate-900">Rubrik &amp; Syarat Nilai Tinggi:</span> ${item.rubrik_ketentuan}
-                    </div>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900 mt-2 ${done ? "line-through text-slate-500" : ""}">${item.judul}</h4>
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed line-clamp-3">${item.deskripsi}</p>
                   </div>
+                  <button type="button" onclick="openTaskDetailModal('${item.id}')"
+                    class="mt-4 w-full sm:w-auto self-start px-4 py-2.5 rounded-xl bg-brand-50 text-brand-700 border border-brand-100 hover:bg-brand-100 text-xs font-semibold transition flex items-center justify-center gap-2">
+                    <span>Lihat Detail</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
                 </div>
-                ${
-                  item.tautan_url
-                    ? `
-                  <a href="${item.tautan_url}" target="_blank" rel="noopener noreferrer"
-                    class="px-3.5 py-2 rounded-xl border border-slate-200 hover:border-brand-500 hover:text-brand-600 text-xs font-medium text-slate-700 transition shrink-0 self-start flex items-center gap-1.5">
-                    <span>Panduan / Contoh</span>
-                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                  </a>
-                `
-                    : ""
-                }
               </div>
-            </div>
+            </article>
           `;
                 })
                 .join("")
@@ -2477,7 +2594,13 @@
 
         <!-- Form Tambah Materi / Penugasan -->
         <form onsubmit="handleCreateMateriTugas(event)" class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle space-y-3.5">
-          <h3 class="text-sm font-bold text-slate-900">Tambah Materi atau Penugasan</h3>
+          <div class="flex items-center justify-between gap-3">
+            <h3 id="adm-mt-form-title" class="text-sm font-bold text-slate-900">Tambah Materi atau Penugasan</h3>
+            <button type="button" id="adm-mt-cancel-edit" onclick="cancelEditMateriTugas()"
+              class="hidden px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-[11px] font-semibold">
+              Batalkan Edit
+            </button>
+          </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-medium text-slate-700 mb-1">Kategori</label>
@@ -2500,19 +2623,93 @@
               class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-700 mb-1">Deskripsi &amp; Rubrik Penilaian</label>
-            <textarea id="adm-mt-deskripsi" rows="2" required placeholder="Ketentuan pengerjaan & standar nilai..."
+            <label class="block text-xs font-medium text-slate-700 mb-1">Deskripsi Tugas</label>
+            <textarea id="adm-mt-deskripsi" rows="3" required placeholder="Jelaskan tujuan, bentuk tugas, format, dan cara pengerjaan..."
               class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Rubrik / Ketentuan Penilaian</label>
+            <textarea id="adm-mt-rubrik" rows="4" required
+              placeholder="Tulis satu poin per baris&#10;Skor 91-100 jika...&#10;Skor 81-90 jika..."
+              oninput="updateAdminRubrikPreview()"
+              class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl"></textarea>
+            <div class="mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-700 mb-1.5">Pratinjau Penomoran Otomatis</div>
+              <ol id="adm-mt-rubrik-preview" class="list-decimal pl-5 space-y-1 text-xs text-slate-600">
+                <li class="text-slate-400">Poin rubrik akan tampil di sini</li>
+              </ol>
+            </div>
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">Tautan URL (Opsional)</label>
             <input type="url" id="adm-mt-url" placeholder="https://..."
               class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl" />
           </div>
-          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-uad-navy hover:bg-slate-800 text-white text-xs font-semibold transition">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Gambar Card (URL)</label>
+              <input type="url" id="adm-mt-gambar-url" placeholder="https://.../gambar.jpg"
+                class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1">Atau Unggah Gambar</label>
+              <label class="w-full h-[34px] px-3.5 py-2 rounded-xl border border-slate-200 text-xs text-slate-600 hover:border-brand-500 cursor-pointer flex items-center justify-center gap-2">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>Pilih Gambar</span>
+                <input type="file" id="adm-mt-gambar-file" accept="image/*" onchange="previewAndStoreTaskImage(this)" class="hidden" />
+              </label>
+              <input type="hidden" id="adm-mt-gambar-data" />
+            </div>
+          </div>
+          <button type="submit" id="adm-mt-submit-btn" class="w-full py-2.5 px-4 rounded-xl bg-uad-navy hover:bg-slate-800 text-white text-xs font-semibold transition">
             Tambahkan ke Kurikulum
           </button>
         </form>
+      </div>
+
+      <div class="rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-subtle">
+        <div class="p-5 border-b border-slate-100">
+          <h3 class="text-sm font-bold text-slate-900">Daftar Materi &amp; Penugasan</h3>
+          <p class="text-xs text-slate-500 mt-1">Edit, ganti gambar, atau hapus item yang ditampilkan kepada peserta.</p>
+        </div>
+        <div class="divide-y divide-slate-100">
+          ${
+            state.materiTugas.length
+              ? state.materiTugas
+                  .map(
+                    (item, index) => `
+                    <div class="p-4 flex items-start justify-between gap-3">
+                      <div class="flex items-start gap-3 min-w-0">
+                        <span class="w-8 h-8 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center text-xs font-bold shrink-0">${String(index + 1).padStart(2, "0")}</span>
+                        <div class="min-w-0">
+                          <div class="text-xs font-bold text-slate-900">${item.judul || "-"}</div>
+                          <div class="mt-1 flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${item.kategori || "materi"}</span>
+                            <span class="text-[10px] text-slate-400">${item.deadline_label || "Tanpa tenggat"}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="editMateriTugas('${item.id}')"
+                          class="px-3 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">
+                          Edit
+                        </button>
+                        <label class="px-3 py-2 rounded-xl border border-brand-200 text-brand-700 hover:bg-brand-50 text-xs font-semibold transition cursor-pointer">
+                          Ganti Gambar
+                          <input type="file" accept="image/*" onchange="handleChangeTaskImage('${item.id}', this)" class="hidden" />
+                        </label>
+                        <button type="button" onclick="handleDeleteMateriTugas('${item.id}')"
+                          class="px-3 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition">
+                          Hapus
+                        </button>
+                      </div>
+                    </div>
+                  `,
+                  )
+                  .join("")
+              : `<div class="p-8 text-center text-xs text-slate-500">Belum ada materi atau penugasan.</div>`
+          }
+        </div>
       </div>
 
       <!-- Tabel Daftar Peserta & Status Persetujuan Notifikasi -->
@@ -2976,45 +3173,355 @@
         }
       };
 
+      window.updateAdminRubrikPreview = function () {
+        const input = document.getElementById("adm-mt-rubrik");
+        const preview = document.getElementById("adm-mt-rubrik-preview");
+        if (!input || !preview) return;
+
+        const points = input.value
+          .split(/\r?\n/)
+          .map((point) => point.replace(/^\s*\d+[.)]\s*/, "").trim())
+          .filter(Boolean);
+
+        preview.innerHTML = points.length
+          ? points
+              .map(
+                (point) =>
+                  `<li class="leading-relaxed text-slate-700">${point}</li>`,
+              )
+              .join("")
+          : '<li class="text-slate-400">Poin rubrik akan tampil di sini</li>';
+      };
+
+      window.openTaskDetailModal = function (id) {
+        const item = state.materiTugas.find((materi) => materi.id === id);
+        if (!item) return;
+
+        const badgeMap = {
+          materi: ["Pra-TM • Resume Video", "bg-brand-50 text-brand-700"],
+          tugas_pra: ["Pra-Pelatihan", "bg-amber-50 text-amber-800"],
+          tugas_pasca: [
+            "Pasca-Pelatihan (H+6)",
+            "bg-emerald-50 text-emerald-700",
+          ],
+          presensi: ["Presensi", "bg-sky-50 text-sky-700"],
+        };
+        const badge = badgeMap[item.kategori] || badgeMap.tugas_pasca;
+        const imageUrl = item.gambar_url || item.image_url || "";
+        const points = (item.rubrik_ketentuan || "")
+          .split(/\r?\n|\s*;\s*|\.\s+(?=[A-Z])/)
+          .map((point) =>
+            point
+              .trim()
+              .replace(/[.;]+$/, "")
+              .trim(),
+          )
+          .filter(Boolean);
+
+        document.getElementById("task-detail-badge").innerHTML =
+          `<span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${badge[1]}">${badge[0]}</span>`;
+        document.getElementById("task-detail-image").innerHTML = imageUrl
+          ? `<img src="${imageUrl}" alt="${item.judul}" class="w-full h-full object-cover" />`
+          : `<div class="w-full h-full bg-gradient-to-br from-brand-500 to-uad-navy flex flex-col items-center justify-center text-white">
+              <i data-lucide="clipboard-check" class="w-14 h-14 opacity-90"></i>
+            </div>`;
+        document.getElementById("task-detail-title").textContent =
+          item.judul || "Penugasan";
+        document.getElementById("task-detail-deadline").textContent =
+          item.deadline_label || "Belum ada tenggat";
+        document.getElementById("task-detail-description").textContent =
+          item.deskripsi || "Belum ada deskripsi tugas.";
+        document.getElementById("task-detail-rubric").innerHTML = points.length
+          ? points
+              .map(
+                (point, index) =>
+                  `<li class="flex items-start gap-2"><span class="w-5 h-5 rounded-full bg-white border border-slate-200 flex items-center justify-center text-[10px] font-bold shrink-0">${index + 1}</span><span class="leading-relaxed">${point}</span></li>`,
+              )
+              .join("")
+          : '<li class="text-slate-500">Belum ada ketentuan penilaian.</li>';
+
+        const link = document.getElementById("task-detail-link");
+        if (item.tautan_url) {
+          link.href = item.tautan_url;
+          link.classList.remove("hidden");
+          link.classList.add("flex");
+        } else {
+          link.href = "#";
+          link.classList.add("hidden");
+          link.classList.remove("flex");
+        }
+
+        document.getElementById("task-detail-modal").classList.remove("hidden");
+        lucide.createIcons();
+      };
+
+      window.closeTaskDetailModal = function (event) {
+        if (event && event.target !== event.currentTarget) return;
+        document.getElementById("task-detail-modal").classList.add("hidden");
+      };
+
+      window.compressTaskImageFile = function (file) {
+        return new Promise((resolve, reject) => {
+          if (!file) {
+            resolve("");
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement("canvas");
+              const maxDim = 900;
+              let width = img.width;
+              let height = img.height;
+              if (width > height && width > maxDim) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else if (height > maxDim) {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+              canvas.width = width;
+              canvas.height = height;
+              canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL("image/jpeg", 0.82));
+            };
+            img.onerror = () => reject(new Error("Gambar tidak dapat dibaca."));
+            img.src = event.target.result;
+          };
+          reader.onerror = () =>
+            reject(new Error("Gambar tidak dapat dibaca."));
+          reader.readAsDataURL(file);
+        });
+      };
+
+      window.previewAndStoreTaskImage = async function (input) {
+        try {
+          const dataUrl = await compressTaskImageFile(input.files?.[0]);
+          document.getElementById("adm-mt-gambar-data").value = dataUrl;
+          if (dataUrl)
+            showToast(
+              "Gambar Siap",
+              "Gambar akan digunakan pada card penugasan.",
+              "success",
+            );
+        } catch (err) {
+          showToast("Gagal Memuat Gambar", err.message, "error");
+        }
+      };
+
+      window.resetMateriTugasForm = function () {
+        state.editingTaskId = null;
+        const form = document.querySelector(
+          'form[onsubmit="handleCreateMateriTugas(event)"]',
+        );
+        if (form) form.reset();
+        document.getElementById("adm-mt-gambar-data").value = "";
+        document.getElementById("adm-mt-form-title").textContent =
+          "Tambah Materi atau Penugasan";
+        document.getElementById("adm-mt-submit-btn").textContent =
+          "Tambahkan ke Kurikulum";
+        document.getElementById("adm-mt-cancel-edit").classList.add("hidden");
+        updateAdminRubrikPreview();
+      };
+
+      window.cancelEditMateriTugas = function () {
+        resetMateriTugasForm();
+        showToast(
+          "Edit Dibatalkan",
+          "Mode tambah penugasan kembali aktif.",
+          "info",
+        );
+      };
+
+      window.editMateriTugas = function (id) {
+        const item = state.materiTugas.find((materi) => materi.id === id);
+        if (!item) return;
+
+        state.editingTaskId = id;
+        document.getElementById("adm-mt-kategori").value =
+          item.kategori || "materi";
+        document.getElementById("adm-mt-deadline").value =
+          item.deadline_label || "";
+        document.getElementById("adm-mt-judul").value = item.judul || "";
+        document.getElementById("adm-mt-deskripsi").value =
+          item.deskripsi || "";
+        document.getElementById("adm-mt-rubrik").value =
+          item.rubrik_ketentuan || "";
+        document.getElementById("adm-mt-url").value = item.tautan_url || "";
+        document.getElementById("adm-mt-gambar-url").value =
+          item.gambar_url || item.image_url || "";
+        document.getElementById("adm-mt-gambar-data").value = "";
+        document.getElementById("adm-mt-form-title").textContent =
+          "Edit Materi atau Penugasan";
+        document.getElementById("adm-mt-submit-btn").textContent =
+          "Simpan Perubahan";
+        document
+          .getElementById("adm-mt-cancel-edit")
+          .classList.remove("hidden");
+        updateAdminRubrikPreview();
+
+        const form = document.querySelector(
+          'form[onsubmit="handleCreateMateriTugas(event)"]',
+        );
+        if (form) form.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
       window.handleCreateMateriTugas = async function (e) {
         e.preventDefault();
+        const rubrikText = document
+          .getElementById("adm-mt-rubrik")
+          .value.trim();
+        const editingItem = state.editingTaskId
+          ? state.materiTugas.find(
+              (materi) => materi.id === state.editingTaskId,
+            )
+          : null;
+        const uploadedImage =
+          document.getElementById("adm-mt-gambar-url").value.trim() ||
+          document.getElementById("adm-mt-gambar-data").value ||
+          editingItem?.gambar_url ||
+          editingItem?.image_url ||
+          "";
         const payload = {
           kategori: document.getElementById("adm-mt-kategori").value,
           judul: document.getElementById("adm-mt-judul").value.trim(),
           deskripsi: document.getElementById("adm-mt-deskripsi").value.trim(),
-          rubrik_ketentuan: document
-            .getElementById("adm-mt-deskripsi")
-            .value.trim(),
+          rubrik_ketentuan: rubrikText,
           tautan_url: document.getElementById("adm-mt-url").value.trim(),
+          gambar_url: uploadedImage,
           deadline_label: document
             .getElementById("adm-mt-deadline")
             .value.trim(),
-          deadline_iso: new Date(
-            Date.now() + 2 * 24 * 60 * 60 * 1000,
-          ).toISOString(),
+          deadline_iso:
+            editingItem?.deadline_iso ||
+            new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
         };
 
         try {
-          if (IS_PREVIEW) {
-            state.materiTugas.push({ id: "mt-" + Date.now(), ...payload });
+          if (editingItem) {
+            if (IS_PREVIEW) {
+              const index = state.materiTugas.findIndex(
+                (materi) => materi.id === editingItem.id,
+              );
+              if (index !== -1) {
+                state.materiTugas[index] = {
+                  ...state.materiTugas[index],
+                  ...payload,
+                };
+              }
+            } else {
+              const { data, error } = await supabase
+                .from("materi_tugas")
+                .update(payload)
+                .eq("id", editingItem.id)
+                .select()
+                .single();
+              if (error) throw error;
+              const index = state.materiTugas.findIndex(
+                (materi) => materi.id === editingItem.id,
+              );
+              if (index !== -1) state.materiTugas[index] = data;
+            }
+            resetMateriTugasForm();
+            showToast(
+              "Perubahan Disimpan",
+              "Materi atau penugasan berhasil diperbarui.",
+              "success",
+            );
           } else {
-            const { data, error } = await supabase
-              .from("materi_tugas")
-              .insert([payload])
-              .select()
-              .single();
-            if (error) throw error;
-            state.materiTugas.push(data);
+            if (IS_PREVIEW) {
+              state.materiTugas.push({ id: "mt-" + Date.now(), ...payload });
+            } else {
+              const { data, error } = await supabase
+                .from("materi_tugas")
+                .insert([payload])
+                .select()
+                .single();
+              if (error) throw error;
+              state.materiTugas.push(data);
+            }
+            e.target.reset();
+            updateAdminRubrikPreview();
+            showToast(
+              "Berhasil Ditambahkan",
+              "Item kurikulum/tugas baru telah tersimpan.",
+              "success",
+            );
           }
-          e.target.reset();
+          renderActiveTab();
+        } catch (err) {
+          showToast("Gagal Menyimpan", err.message, "error");
+        }
+      };
+
+      window.handleChangeTaskImage = async function (id, input) {
+        try {
+          const gambarUrl = await compressTaskImageFile(input.files?.[0]);
+          if (!gambarUrl) return;
+
+          if (IS_PREVIEW) {
+            const item = state.materiTugas.find((materi) => materi.id === id);
+            if (item) item.gambar_url = gambarUrl;
+          } else {
+            const { error } = await supabase
+              .from("materi_tugas")
+              .update({ gambar_url: gambarUrl })
+              .eq("id", id);
+            if (error) throw error;
+            const item = state.materiTugas.find((materi) => materi.id === id);
+            if (item) item.gambar_url = gambarUrl;
+          }
+
           showToast(
-            "Berhasil Ditambahkan",
-            "Item kurikulum/tugas baru telah tersimpan.",
+            "Gambar Diperbarui",
+            "Gambar card penugasan berhasil diubah.",
             "success",
           );
           renderActiveTab();
         } catch (err) {
-          showToast("Gagal Menyimpan", err.message, "error");
+          showToast("Gagal Mengubah Gambar", err.message, "error");
+        }
+      };
+
+      window.handleDeleteMateriTugas = async function (id) {
+        const item = state.materiTugas.find((materi) => materi.id === id);
+        const ok = await showConfirmDialog(
+          "Hapus Materi atau Penugasan",
+          `Apakah Anda yakin ingin menghapus "${item?.judul || "item ini"}"?`,
+        );
+        if (!ok) return;
+
+        try {
+          if (IS_PREVIEW) {
+            state.materiTugas = state.materiTugas.filter(
+              (materi) => materi.id !== id,
+            );
+            state.completedTaskIds.delete(id);
+          } else {
+            await supabase
+              .from("progres_tugas_peserta")
+              .delete()
+              .eq("materi_tugas_id", id);
+
+            const { error } = await supabase
+              .from("materi_tugas")
+              .delete()
+              .eq("id", id);
+            if (error) throw error;
+
+            state.materiTugas = state.materiTugas.filter(
+              (materi) => materi.id !== id,
+            );
+          }
+          showToast(
+            "Penugasan Dihapus",
+            "Materi atau penugasan berhasil dihapus.",
+            "success",
+          );
+          renderActiveTab();
+        } catch (err) {
+          showToast("Gagal Menghapus", err.message, "error");
         }
       };
 
@@ -3079,6 +3586,15 @@
         }
       };
 
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          const detailModal = document.getElementById("task-detail-modal");
+          if (detailModal && !detailModal.classList.contains("hidden")) {
+            detailModal.classList.add("hidden");
+          }
+        }
+      });
+
       // =========================================================================
       // 10. INISIALISASI AWAL SAAT HALAMAN DIMUAT
       // =========================================================================
@@ -3133,4 +3649,4 @@
       })();
     </script>
   </body>
-</html>
+</html>git
