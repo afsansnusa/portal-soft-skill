@@ -1065,18 +1065,27 @@
             kontak: "0851 8310 1960",
             jadwal: "Hotline 24 Jam • satgasppks.uad.ac.id",
             warna: "emerald",
+            ikon: "shield-check",
+            aksi_url: "tel:+6285183101960",
+            aksi_label: "Hubungi Hotline",
           },
           {
             nama: "Konseling Sebaya UAD",
             kontak: "t.me/CounselingUAD",
             jadwal: "Telegram @CounselingUAD & Janji Offline",
             warna: "brand",
+            ikon: "messages-square",
+            aksi_url: "https://t.me/CounselingUAD",
+            aksi_label: "Chat via Telegram",
           },
           {
             nama: "Klinik UAD (Kampus 1, 3, 4)",
             kontak: "0821 2252 616",
             jadwal: "Kampus 4: Sen–Jum 08.00–14.00 WIB",
             warna: "amber",
+            ikon: "heart-pulse",
+            aksi_url: "tel:+628212252616",
+            aksi_label: "Hubungi Klinik",
           },
         ],
       };
@@ -2490,16 +2499,32 @@
         ${KURIKULUM_PPT.layananKampus
           .map(
             (l) => `
-          <div class="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-subtle flex flex-col justify-between">
-            <div>
-              <span class="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Safety Briefing UAD</span>
+          <article class="rounded-2xl bg-white border border-slate-200/90 overflow-hidden shadow-subtle flex flex-col">
+            <div class="h-36 bg-gradient-to-br ${
+              l.warna === "emerald"
+                ? "from-emerald-500 to-teal-800"
+                : l.warna === "amber"
+                  ? "from-amber-400 to-orange-700"
+                  : "from-brand-500 to-indigo-900"
+            } flex items-center justify-center relative overflow-hidden">
+              <div class="absolute w-36 h-36 rounded-full border border-white/15 -top-16 -right-8"></div>
+              <div class="absolute w-28 h-28 rounded-full border border-white/15 -bottom-16 -left-4"></div>
+              <div class="w-20 h-20 rounded-3xl bg-white/15 border border-white/25 text-white flex items-center justify-center shadow-lg">
+                <i data-lucide="${l.ikon}" class="w-10 h-10"></i>
+              </div>
+            </div>
+            <div class="p-5 flex flex-1 flex-col">
+              <span class="self-start text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">Layanan UAD</span>
               <h4 class="text-sm font-bold text-slate-900 mt-2.5">${l.nama}</h4>
               <p class="text-xs text-slate-500 mt-1 leading-relaxed">${l.jadwal}</p>
+              <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-brand-600">${l.kontak}</div>
+              <a href="${l.aksi_url}" target="${l.aksi_url.startsWith("tel:") ? "_self" : "_blank"}" rel="noopener noreferrer"
+                class="mt-4 w-full py-2.5 px-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+                <i data-lucide="${l.aksi_url.startsWith("tel:") ? "phone" : "send"}" class="w-4 h-4"></i>
+                <span>${l.aksi_label}</span>
+              </a>
             </div>
-            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-bold text-brand-600">
-              ${l.kontak}
-            </div>
-          </div>
+          </article>
         `,
           )
           .join("")}
